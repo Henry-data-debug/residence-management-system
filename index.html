@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HostelNest — Residence & Dormitory Management System</title>
+<link rel="icon" type="image/svg+xml" href="public/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    :root {
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --bg-dark: #090d16;
+        --card-bg: rgba(17, 24, 39, 0.75);
+        --card-border: rgba(255, 255, 255, 0.08);
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+        background-color: var(--bg-dark);
+        color: var(--text-main);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+        background-image: 
+            radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.15) 0px, transparent 50%),
+            radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
+    }
+
+    /* Ambient glow elements */
+    .glow-top {
+        position: fixed;
+        width: 600px;
+        height: 600px;
+        top: -200px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: radial-gradient(circle, rgba(37, 99, 235, 0.25) 0%, rgba(9, 13, 22, 0) 70%);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    /* Navigation Bar */
+    header {
+        position: relative;
+        z-index: 10;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 32px;
+        border-bottom: 1px solid var(--card-border);
+        backdrop-filter: blur(12px);
+        background: rgba(9, 13, 22, 0.8);
+    }
+
+    .brand-wrap {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+    }
+
+    .brand-logo-svg {
+        width: 36px;
+        height: 36px;
+    }
+
+    .brand-text {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        background: linear-gradient(135deg, #60a5fa, #3b82f6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .header-links {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .btn-outline {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #e2e8f0;
+        border: 1px solid var(--card-border);
+        background: rgba(255, 255, 255, 0.04);
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .btn-outline:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 18px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #ffffff;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:hover {
+        opacity: 0.95;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+    }
+
+    /* Container */
+    main {
+        position: relative;
+        z-index: 1;
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 32px 16px;
+    }
+
+    /* Login Gateway Card */
+    .login-container {
+        width: 100%;
+        max-width: 480px;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 20px;
+        padding: 36px 32px;
+        backdrop-filter: blur(20px);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .login-header {
+        text-align: center;
+        margin-bottom: 28px;
+    }
+
+    .system-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        background: rgba(37, 99, 235, 0.15);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #60a5fa;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 14px;
+    }
+
+    .login-title {
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -0.6px;
+        color: #ffffff;
+        margin-bottom: 6px;
+    }
+
+    .login-subtitle {
+        font-size: 13px;
+        color: var(--text-muted);
+    }
+
+    /* Role Quick Select Bar */
+    .role-section-title {
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #94a3b8;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .role-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-bottom: 24px;
+    }
+
+    .role-btn {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 10px;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #f1f5f9;
+    }
+
+    .role-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.2);
+        transform: translateY(-1px);
+    }
+
+    .role-btn.active {
+        background: rgba(37, 99, 235, 0.18);
+        border-color: #3b82f6;
+        box-shadow: 0 0 15px rgba(37, 99, 235, 0.25);
+    }
+
+    .role-icon {
+        font-size: 18px;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.05);
+        flex-shrink: 0;
+    }
+
+    .role-name {
+        font-size: 12px;
+        font-weight: 700;
+        color: #ffffff;
+    }
+
+    .role-email {
+        font-size: 10px;
+        color: #94a3b8;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Form Fields */
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #cbd5e1;
+        margin-bottom: 6px;
+    }
+
+    .form-input {
+        width: 100%;
+        background: rgba(15, 23, 42, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 10px;
+        padding: 12px 14px;
+        color: #ffffff;
+        font-size: 13px;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        font-family: inherit;
+    }
+
+    .form-input:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+    }
+
+    .form-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-bottom: 20px;
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        border: none;
+        border-radius: 10px;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-submit:hover {
+        opacity: 0.95;
+        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+    }
+
+    /* Interactive Demo Modal */
+    .demo-dashboard-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(9, 13, 22, 0.95);
+        backdrop-filter: blur(16px);
+        z-index: 100;
+        padding: 24px;
+        overflow-y: auto;
+    }
+
+    .modal-content {
+        max-width: 1100px;
+        margin: 0 auto;
+        background: #0f172a;
+        border: 1px solid var(--card-border);
+        border-radius: 18px;
+        padding: 28px;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--card-border);
+        padding-bottom: 16px;
+        margin-bottom: 24px;
+    }
+
+    .close-btn {
+        background: rgba(255, 255, 255, 0.08);
+        border: none;
+        color: #e2e8f0;
+        padding: 6px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .close-btn:hover {
+        background: rgba(239, 68, 68, 0.2);
+        color: #f87171;
+    }
+
+    /* KPI Cards in Demo */
+    .demo-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .kpi-card {
+        background: rgba(30, 41, 59, 0.6);
+        border: 1px solid var(--card-border);
+        border-radius: 12px;
+        padding: 16px;
+    }
+
+    .kpi-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #94a3b8;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+    }
+
+    .kpi-value {
+        font-size: 22px;
+        font-weight: 800;
+        color: #ffffff;
+        margin-bottom: 4px;
+    }
+
+    .kpi-sub {
+        font-size: 11px;
+        color: #38bdf8;
+    }
+
+    /* Tables in Demo */
+    .demo-table-wrap {
+        background: rgba(30, 41, 59, 0.6);
+        border: 1px solid var(--card-border);
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 24px;
+    }
+
+    .demo-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+        text-align: left;
+    }
+
+    .demo-table th {
+        background: rgba(15, 23, 42, 0.8);
+        padding: 12px 16px;
+        font-weight: 700;
+        color: #94a3b8;
+        border-bottom: 1px solid var(--card-border);
+    }
+
+    .demo-table td {
+        padding: 12px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        color: #cbd5e1;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-size: 10.5px;
+        font-weight: 700;
+    }
+
+    .badge-success { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .badge-warning { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .badge-danger { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .badge-info { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+
+    /* Local Backend Notice Banner */
+    .local-server-banner {
+        margin-top: 24px;
+        padding: 14px 18px;
+        border-radius: 12px;
+        background: rgba(37, 99, 235, 0.1);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        color: #cbd5e1;
+    }
+
+    .local-server-banner strong {
+        color: #60a5fa;
+    }
+
+    footer {
+        position: relative;
+        z-index: 10;
+        text-align: center;
+        padding: 18px;
+        font-size: 12px;
+        color: #64748b;
+        border-top: 1px solid var(--card-border);
+        background: rgba(9, 13, 22, 0.8);
+    }
+</style>
+</head>
+<body>
+
+<div class="glow-top"></div>
+
+<!-- Top Navigation -->
+<header>
+    <a href="#" class="brand-wrap">
+        <svg class="brand-logo-svg" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span class="brand-text">HOSTELNEST</span>
+    </a>
+
+    <div class="header-links">
+        <a href="HostelNest_Client_Presentation.pdf" target="_blank" class="btn-outline">
+            📄 4-Slide PDF Deck
+        </a>
+        <a href="https://github.com/Henry-data-debug/residence-management-system" target="_blank" class="btn-outline">
+            ⭐ GitHub Repo
+        </a>
+        <a href="http://127.0.0.1:8000/admin" target="_blank" class="btn-primary">
+            🚀 Open Local App (127.0.0.1:8000)
+        </a>
+    </div>
+</header>
+
+<!-- Main Login Screen -->
+<main>
+    <div class="login-container">
+        <div class="login-header">
+            <div class="system-badge">
+                <span>🛡️</span> Residence Management System
+            </div>
+            <h1 class="login-title">Sign In to HostelNest</h1>
+            <p class="login-subtitle">Choose an account below for 1-click live access</p>
+        </div>
+
+        <!-- 1-Click Role Switcher -->
+        <div class="role-section-title">
+            <span>Select Account Role</span>
+            <span style="font-size: 10px; color: #38bdf8;">Password: Henry254@!</span>
+        </div>
+
+        <div class="role-grid">
+            <!-- Super Admin -->
+            <div class="role-btn active" onclick="selectRole('admin@dms.com', 'admin', 'Super Administrator')">
+                <div class="role-icon">🛡️</div>
+                <div>
+                    <div class="role-name">Super Admin</div>
+                    <div class="role-email">admin@dms.com</div>
+                </div>
+            </div>
+
+            <!-- Finance Officer -->
+            <div class="role-btn" onclick="selectRole('finance@dms.com', 'finance', 'Finance Officer')">
+                <div class="role-icon">💰</div>
+                <div>
+                    <div class="role-name">Finance Officer</div>
+                    <div class="role-email">finance@dms.com</div>
+                </div>
+            </div>
+
+            <!-- HR Manager -->
+            <div class="role-btn" onclick="selectRole('hr@dms.com', 'hr', 'HR Manager')">
+                <div class="role-icon">👥</div>
+                <div>
+                    <div class="role-name">HR Manager</div>
+                    <div class="role-email">hr@dms.com</div>
+                </div>
+            </div>
+
+            <!-- Hostel Worker -->
+            <div class="role-btn" onclick="selectRole('worker@dms.com', 'worker', 'Hostel Technician')">
+                <div class="role-icon">🔧</div>
+                <div>
+                    <div class="role-name">Hostel Worker</div>
+                    <div class="role-email">worker@dms.com</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pre-filled Login Form -->
+        <form onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="emailInput" class="form-input" value="admin@dms.com" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" id="passwordInput" class="form-input" value="Henry254@!" required>
+            </div>
+
+            <div class="form-meta">
+                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                    <input type="checkbox" checked style="accent-color: #2563eb;"> Remember me
+                </label>
+                <span style="color: #38bdf8; cursor: pointer;" onclick="alert('Password for all accounts is Henry254@!')">Forgot password?</span>
+            </div>
+
+            <button type="submit" class="btn-submit">
+                <span>Sign In as <span id="btnRoleText">Super Administrator</span></span>
+                <span>→</span>
+            </button>
+        </form>
+
+        <div class="local-server-banner">
+            <div>
+                <strong>Running on Local PC?</strong><br>
+                Backend is active on <code>127.0.0.1:8000</code>
+            </div>
+            <a href="http://127.0.0.1:8000/admin/login" target="_blank" class="btn-outline" style="font-size: 11px; padding: 6px 12px;">
+                Direct PHP Login ↗
+            </a>
+        </div>
+    </div>
+</main>
+
+<!-- Interactive Demo Dashboard Modal (For Live Web Viewers on GitHub Pages) -->
+<div id="demoModal" class="demo-dashboard-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div>
+                <div class="system-badge" id="modalBadge">Super Admin View</div>
+                <h2 style="font-size: 22px; font-weight: 800; color: #fff;" id="modalTitle">HostelNest Management Dashboard</h2>
+                <p style="font-size: 12px; color: #94a3b8;" id="modalSubtitle">Live Panoramic View of Dormitory Operations</p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <a href="http://127.0.0.1:8000/admin" target="_blank" class="btn-primary" style="font-size: 12px;">
+                    Open in Local Laravel Backend ↗
+                </a>
+                <button class="close-btn" onclick="closeModal()">✕ Log Out</button>
+            </div>
+        </div>
+
+        <!-- Dynamic KPIs -->
+        <div class="demo-kpi-grid" id="kpiGrid"></div>
+
+        <!-- Dynamic Content Section -->
+        <div id="dynamicContent"></div>
+    </div>
+</div>
+
+<footer>
+    <div>HostelNest Residence Management System • Developed with Laravel 11, Filament v3 & Tailwind CSS</div>
+</footer>
+
+<script>
+    let currentRole = 'admin';
+    let currentRoleName = 'Super Administrator';
+
+    function selectRole(email, role, roleName) {
+        document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+
+        document.getElementById('emailInput').value = email;
+        document.getElementById('passwordInput').value = 'Henry254@!';
+        document.getElementById('btnRoleText').innerText = roleName;
+
+        currentRole = role;
+        currentRoleName = roleName;
+    }
+
+    function handleLogin(e) {
+        e.preventDefault();
+
+        // Check if running on local server directly or GitHub Pages
+        const isLocal = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
+
+        if (isLocal) {
+            window.location.href = 'http://127.0.0.1:8000/admin/login';
+            return;
+        }
+
+        // On GitHub Pages: Launch the interactive role-based preview portal!
+        openDemoModal(currentRole);
+    }
+
+    function openDemoModal(role) {
+        const modal = document.getElementById('demoModal');
+        const kpiGrid = document.getElementById('kpiGrid');
+        const dynamicContent = document.getElementById('dynamicContent');
+        const modalBadge = document.getElementById('modalBadge');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalSubtitle = document.getElementById('modalSubtitle');
+
+        modal.style.display = 'block';
+
+        if (role === 'admin') {
+            modalBadge.innerText = '🛡️ Super Admin Portal';
+            modalTitle.innerText = 'Panoramic Operations & Security Overview';
+            modalSubtitle.innerText = 'Authenticated as admin@dms.com • Full administrative control';
+
+            kpiGrid.innerHTML = `
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Revenue (KES)</div>
+                    <div class="kpi-value" style="color: #34d399;">KSh 431,000</div>
+                    <div class="kpi-sub">KSh 79,000 Pending Verification</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Room Occupancy</div>
+                    <div class="kpi-value" style="color: #38bdf8;">1 / 6 Rooms</div>
+                    <div class="kpi-sub">5 Available for booking</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Workforce & Staff</div>
+                    <div class="kpi-value" style="color: #60a5fa;">2 Active</div>
+                    <div class="kpi-sub">1 on approved leave</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Work Orders</div>
+                    <div class="kpi-value" style="color: #fbbf24;">2 Open</div>
+                    <div class="kpi-sub">1 Plumbing in progress</div>
+                </div>
+            `;
+
+            dynamicContent.innerHTML = `
+                <h3 style="font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 12px;">🛡️ Super Admin IP & Visit Security Audit Log</h3>
+                <div class="demo-table-wrap">
+                    <table class="demo-table">
+                        <thead>
+                            <tr>
+                                <th>User Account</th>
+                                <th>Role</th>
+                                <th>IP Address</th>
+                                <th>Device / Browser</th>
+                                <th>Status</th>
+                                <th>Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><b>admin@dms.com</b></td>
+                                <td><span class="badge badge-info">Super Admin</span></td>
+                                <td><code>127.0.0.1</code></td>
+                                <td>Chrome 120 / Windows 10</td>
+                                <td><span class="badge badge-success">Successful</span></td>
+                                <td>Just now</td>
+                            </tr>
+                            <tr>
+                                <td><b>finance@dms.com</b></td>
+                                <td><span class="badge badge-success">Finance</span></td>
+                                <td><code>192.168.1.15</code></td>
+                                <td>Chrome / MacOS</td>
+                                <td><span class="badge badge-success">Successful</span></td>
+                                <td>2 hours ago</td>
+                            </tr>
+                            <tr>
+                                <td><b>hacker@unknown.net</b></td>
+                                <td><span class="badge badge-danger">Blocked</span></td>
+                                <td><code>41.90.18.234</code></td>
+                                <td>Python-urllib/3.10</td>
+                                <td><span class="badge badge-danger">Failed Attempt</span></td>
+                                <td>5 hours ago</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        } else if (role === 'finance') {
+            modalBadge.innerText = '💰 Finance Department';
+            modalTitle.innerText = 'Fees, Collections & M-Pesa Verifications (KES)';
+            modalSubtitle.innerText = 'Authenticated as finance@dms.com • Financial control & reconciliation';
+
+            kpiGrid.innerHTML = `
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Collections</div>
+                    <div class="kpi-value" style="color: #34d399;">KSh 431,000.00</div>
+                    <div class="kpi-sub">Verified deposits via M-Pesa</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Pending Verification</div>
+                    <div class="kpi-value" style="color: #fbbf24;">KSh 18,000.00</div>
+                    <div class="kpi-sub">1 Pending Student Deposit</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Registered Residents</div>
+                    <div class="kpi-value" style="color: #38bdf8;">2 Students</div>
+                    <div class="kpi-sub">1 Paid in full</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Currency</div>
+                    <div class="kpi-value">KES (KSh)</div>
+                    <div class="kpi-sub">Kenyan Shillings</div>
+                </div>
+            `;
+
+            dynamicContent.innerHTML = `
+                <h3 style="font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 12px;">💰 Incoming Student Fee Payments Queue</h3>
+                <div class="demo-table-wrap">
+                    <table class="demo-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Amount (KES)</th>
+                                <th>Method</th>
+                                <th>Transaction Code</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><b>Sarah Wanjiku</b><br><span style="font-size: 10px; color: #94a3b8;">Room 201</span></td>
+                                <td style="color: #fbbf24; font-weight: 700;">KSh 18,000.00</td>
+                                <td>M-Pesa</td>
+                                <td><code>RLM948210C</code></td>
+                                <td><span class="badge badge-warning">Pending</span></td>
+                                <td><button class="btn-primary" style="padding: 4px 8px; font-size: 11px;" onclick="alert('Payment RLM948210C approved! Student reservation confirmed.')">Approve</button></td>
+                            </tr>
+                            <tr>
+                                <td><b>John Doe</b><br><span style="font-size: 10px; color: #94a3b8;">Room 101</span></td>
+                                <td style="color: #34d399; font-weight: 700;">KSh 25,000.00</td>
+                                <td>M-Pesa</td>
+                                <td><code>QKH782190B</code></td>
+                                <td><span class="badge badge-success">Approved</span></td>
+                                <td><span style="font-size: 11px; color: #94a3b8;">Cleared</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        } else if (role === 'hr') {
+            modalBadge.innerText = '👥 Human Resources Department';
+            modalTitle.innerText = 'Staff Onboarding, Leave Governance & Task Dispatch';
+            modalSubtitle.innerText = 'Authenticated as hr@dms.com • Workforce management';
+
+            kpiGrid.innerHTML = `
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Staff</div>
+                    <div class="kpi-value" style="color: #60a5fa;">2 Employees</div>
+                    <div class="kpi-sub">Maintenance & Housekeeping</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Staff On Leave</div>
+                    <div class="kpi-value" style="color: #fbbf24;">1 On Leave</div>
+                    <div class="kpi-sub">1 Pending leave application</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Open Repairs</div>
+                    <div class="kpi-value" style="color: #38bdf8;">2 Tickets</div>
+                    <div class="kpi-sub">Assigned to Peter Kamau</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Workforce Status</div>
+                    <div class="kpi-value" style="color: #34d399;">Active</div>
+                    <div class="kpi-sub">Shifts covered</div>
+                </div>
+            `;
+
+            dynamicContent.innerHTML = `
+                <h3 style="font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 12px;">👥 Worker Leave Applications Queue</h3>
+                <div class="demo-table-wrap">
+                    <table class="demo-table">
+                        <thead>
+                            <tr>
+                                <th>Staff Member</th>
+                                <th>Department</th>
+                                <th>Category</th>
+                                <th>Duration</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><b>Peter Kamau</b></td>
+                                <td>Maintenance (Chief Electrician)</td>
+                                <td><span class="badge badge-info">Annual Leave</span></td>
+                                <td>3 Days (Nairobi Workshop)</td>
+                                <td><span class="badge badge-warning">Pending Review</span></td>
+                                <td><button class="btn-primary" style="padding: 4px 8px; font-size: 11px;" onclick="alert('Leave request for Peter Kamau approved!')">Approve</button></td>
+                            </tr>
+                            <tr>
+                                <td><b>Grace Muthoni</b></td>
+                                <td>Housekeeping Custodian</td>
+                                <td><span class="badge badge-info">Annual Leave</span></td>
+                                <td>7 Days (Family Leave)</td>
+                                <td><span class="badge badge-success">Approved (On Leave)</span></td>
+                                <td><span style="font-size: 11px; color: #94a3b8;">Active Leave</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        } else if (role === 'worker') {
+            modalBadge.innerText = '🔧 Hostel Worker Portal';
+            modalTitle.innerText = 'Assigned Work Orders & Technician Jobs';
+            modalSubtitle.innerText = 'Authenticated as worker@dms.com • Peter Kamau (Chief Electrician)';
+
+            kpiGrid.innerHTML = `
+                <div class="kpi-card">
+                    <div class="kpi-label">Assigned Jobs</div>
+                    <div class="kpi-value" style="color: #fbbf24;">1 In Progress</div>
+                    <div class="kpi-sub">Plumbing in Apt 101</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Completed Jobs</div>
+                    <div class="kpi-value" style="color: #34d399;">1 Resolved</div>
+                    <div class="kpi-sub">Hallway lighting repaired</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Assigned Block</div>
+                    <div class="kpi-value" style="color: #38bdf8;">All Blocks</div>
+                    <div class="kpi-sub">Electrical & Plumbing</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">My Leave Status</div>
+                    <div class="kpi-value">Active Duty</div>
+                    <div class="kpi-sub">1 Pending request</div>
+                </div>
+            `;
+
+            dynamicContent.innerHTML = `
+                <h3 style="font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 12px;">🔧 My Assigned Work Orders</h3>
+                <div class="demo-table-wrap">
+                    <table class="demo-table">
+                        <thead>
+                            <tr>
+                                <th>Location</th>
+                                <th>Issue Type</th>
+                                <th>Priority</th>
+                                <th>Reported Problem</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><b>Apt 101, Rm 101</b></td>
+                                <td>Plumbing</td>
+                                <td><span class="badge badge-danger">🚨 Urgent</span></td>
+                                <td>Bathroom faucet leaking water under sink</td>
+                                <td><span class="badge badge-info">In Progress</span></td>
+                                <td><button class="btn-primary" style="padding: 4px 8px; font-size: 11px;" onclick="alert('Work order marked resolved! Resolution notes saved.')">Mark Resolved</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('demoModal').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
