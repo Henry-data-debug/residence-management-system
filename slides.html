@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HostelNest - Client Presentation</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+    @page {
+        size: A4 landscape;
+        margin: 0;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+        background-color: #0f172a;
+        color: #f8fafc;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    .slide {
+        width: 297mm;
+        height: 210mm;
+        padding: 16mm 20mm;
+        page-break-after: always;
+        break-after: page;
+        position: relative;
+        overflow: hidden;
+        background: #0f172a;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    /* Ambient background glows */
+    .slide::before {
+        content: "";
+        position: absolute;
+        width: 350px;
+        height: 350px;
+        top: -80px;
+        right: -80px;
+        background: radial-gradient(circle, rgba(37, 99, 235, 0.22) 0%, rgba(15, 23, 42, 0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .slide::after {
+        content: "";
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        bottom: -60px;
+        left: -60px;
+        background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, rgba(15, 23, 42, 0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    /* Header & Footer */
+    .slide-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding-bottom: 8px;
+        margin-bottom: 14px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .brand-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .brand-logo svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    .brand-logo span {
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        background: linear-gradient(135deg, #60a5fa, #3b82f6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .slide-tag {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #94a3b8;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 4px 12px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .slide-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 8px;
+        margin-top: 10px;
+        font-size: 10px;
+        color: #64748b;
+        position: relative;
+        z-index: 2;
+    }
+
+    .slide-number {
+        font-weight: 700;
+        color: #38bdf8;
+    }
+
+    /* Slide 1 - Cover */
+    .cover-container {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        height: 100%;
+        position: relative;
+        z-index: 2;
+        padding: 0 10px;
+    }
+
+    .cover-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        background: rgba(37, 99, 235, 0.18);
+        border: 1px solid rgba(59, 130, 246, 0.35);
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #60a5fa;
+        margin-bottom: 16px;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+    }
+
+    .cover-title {
+        font-size: 44px;
+        font-weight: 900;
+        line-height: 1.1;
+        letter-spacing: -1.2px;
+        margin-bottom: 12px;
+        background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 60%, #94a3b8 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .cover-title span {
+        background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .cover-subtitle {
+        font-size: 15px;
+        color: #94a3b8;
+        line-height: 1.5;
+        max-width: 720px;
+        margin-bottom: 26px;
+    }
+
+    .cover-pillars {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        width: 100%;
+    }
+
+    .pillar-card {
+        background: rgba(30, 41, 59, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 14px;
+        backdrop-filter: blur(10px);
+    }
+
+    .pillar-icon {
+        font-size: 20px;
+        margin-bottom: 6px;
+    }
+
+    .pillar-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #f1f5f9;
+        margin-bottom: 4px;
+    }
+
+    .pillar-desc {
+        font-size: 10.5px;
+        color: #94a3b8;
+        line-height: 1.4;
+    }
+
+    /* Headings for Content Slides */
+    .content-title {
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.6px;
+        color: #ffffff;
+        margin-bottom: 4px;
+    }
+
+    .content-subtitle {
+        font-size: 12px;
+        color: #94a3b8;
+        margin-bottom: 14px;
+    }
+
+    /* Slide 2 - Problem vs Solution */
+    .comparison-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        position: relative;
+        z-index: 2;
+        flex: 1;
+    }
+
+    .comp-column {
+        background: rgba(30, 41, 59, 0.6);
+        border-radius: 14px;
+        padding: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .comp-col-header {
+        font-size: 14px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .comp-col-header.problem { color: #f87171; }
+    .comp-col-header.solution { color: #34d399; }
+
+    .comp-item {
+        background: rgba(15, 23, 42, 0.6);
+        border-radius: 10px;
+        padding: 10px 12px;
+        border-left: 3px solid;
+    }
+
+    .comp-item.problem { border-left-color: #ef4444; }
+    .comp-item.solution { border-left-color: #10b981; }
+
+    .comp-item-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #f8fafc;
+        margin-bottom: 3px;
+    }
+
+    .comp-item-desc {
+        font-size: 10px;
+        color: #94a3b8;
+        line-height: 1.35;
+    }
+
+    .impact-banner {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 12px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .impact-stat {
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.15), rgba(16, 185, 129, 0.15));
+        border: 1px solid rgba(59, 130, 246, 0.25);
+        border-radius: 10px;
+        padding: 8px 12px;
+        text-align: center;
+    }
+
+    .impact-val {
+        font-size: 17px;
+        font-weight: 800;
+        color: #38bdf8;
+    }
+
+    .impact-lbl {
+        font-size: 9.5px;
+        color: #cbd5e1;
+        font-weight: 500;
+    }
+
+    /* Slide 3 - Roles Matrix */
+    .roles-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: auto auto;
+        gap: 12px;
+        position: relative;
+        z-index: 2;
+        flex: 1;
+    }
+
+    .role-card {
+        background: rgba(30, 41, 59, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .role-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+    }
+
+    .role-badge-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+    }
+
+    .role-title {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #f1f5f9;
+    }
+
+    .role-login {
+        font-size: 9.5px;
+        color: #38bdf8;
+        font-family: monospace;
+    }
+
+    .role-features {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .role-features li {
+        font-size: 10px;
+        color: #94a3b8;
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        line-height: 1.35;
+    }
+
+    .role-features li::before {
+        content: "•";
+        color: #38bdf8;
+        font-weight: bold;
+    }
+
+    /* Slide 4 - Onboarding & Next Steps */
+    .roadmap-timeline {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+        margin-bottom: 14px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .timeline-step {
+        background: rgba(30, 41, 59, 0.65);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 12px;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .timeline-step.active {
+        border-color: #3b82f6;
+        background: rgba(37, 99, 235, 0.12);
+    }
+
+    .step-days {
+        font-size: 9.5px;
+        font-weight: 800;
+        color: #38bdf8;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+    }
+
+    .step-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 6px;
+    }
+
+    .step-tasks {
+        font-size: 9.5px;
+        color: #94a3b8;
+        line-height: 1.4;
+    }
+
+    .commercial-box {
+        background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9));
+        border: 1px solid rgba(59, 130, 246, 0.25);
+        border-radius: 14px;
+        padding: 14px 18px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .comm-model {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .comm-badge {
+        font-size: 10px;
+        font-weight: 700;
+        color: #10b981;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+    }
+
+    .comm-title {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #ffffff;
+    }
+
+    .comm-desc {
+        font-size: 10px;
+        color: #94a3b8;
+        line-height: 1.4;
+    }
+
+    .comm-price {
+        font-size: 15px;
+        font-weight: 800;
+        color: #38bdf8;
+        margin-top: 4px;
+    }
+</style>
+</head>
+<body>
+
+<!-- ========================================== SLIDE 1 ========================================== -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="brand-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            <span>HOSTELNEST</span>
+        </div>
+        <div class="slide-tag">Executive Presentation • Slide 1 of 4</div>
+    </div>
+
+    <div class="cover-container">
+        <div class="cover-badge">
+            <span style="font-size: 14px;">🚀</span> Next-Generation Student Accommodation Operating System
+        </div>
+        <h1 class="cover-title">Smart Residence & Dormitory<br><span>Cloud Management System</span></h1>
+        <p class="cover-subtitle">
+            A unified, multi-department enterprise platform designed for student hostels, universities, and private residences to eliminate financial leakages, enforce staff accountability, safeguard room assets, and protect student security.
+        </p>
+
+        <div class="cover-pillars">
+            <div class="pillar-card">
+                <div class="pillar-icon">💰</div>
+                <div class="pillar-title">Automated Finance</div>
+                <div class="pillar-desc">Native KES M-Pesa fee verification, deposit tracking & monthly cash flow analytics.</div>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-icon">👥</div>
+                <div class="pillar-title">Workforce Governance</div>
+                <div class="pillar-desc">Leave approvals, task deadlines, and live worker availability badges.</div>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-icon">📋</div>
+                <div class="pillar-title">Asset Protection</div>
+                <div class="pillar-desc">Check-in / Check-out room checklists with automated caution deposit damage fines.</div>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-icon">🛡️</div>
+                <div class="pillar-title">Gate & IP Security</div>
+                <div class="pillar-desc">Digital visitor logs, late curfew infraction tracker & Super Admin IP audit trail.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide-footer">
+        <div>HostelNest Cloud Technologies • Confidential Client Proposal</div>
+        <div>Platform: <span class="slide-number">Laravel 11 • Filament v3 • Livewire 3</span></div>
+    </div>
+</div>
+
+<!-- ========================================== SLIDE 2 ========================================== -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="brand-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            </svg>
+            <span>HOSTELNEST</span>
+        </div>
+        <div class="slide-tag">Problem vs. Solution • Slide 2 of 4</div>
+    </div>
+
+    <div>
+        <h2 class="content-title">Overcoming Operational Chaos in Student Hostels</h2>
+        <p class="content-subtitle">Transforming manual, fragmented paper operations into an integrated digital command center.</p>
+    </div>
+
+    <div class="comparison-grid">
+        <div class="comp-column">
+            <div class="comp-col-header problem">
+                <span>⚠️</span> Traditional Hostel Bottlenecks
+            </div>
+            <div class="comp-item problem">
+                <div class="comp-item-title">M-Pesa Reconciliation Leakage</div>
+                <div class="comp-item-desc">Fake payment SMS messages, duplicate transaction codes, and weeks of unverified student fee arrears.</div>
+            </div>
+            <div class="comp-item problem">
+                <div class="comp-item-title">Lost Caution Deposits & Damaged Rooms</div>
+                <div class="comp-item-desc">No room baseline: students depart leaving stained mattresses, broken desks, and lost keys that the owner pays for.</div>
+            </div>
+            <div class="comp-item problem">
+                <div class="comp-item-title">Unmonitored Staff & Maintenance Blindspots</div>
+                <div class="comp-item-desc">Verbal leave approvals, tasks assigned to absent staff, and basic plumbing leaks lingering for days.</div>
+            </div>
+            <div class="comp-item problem">
+                <div class="comp-item-title">Vulnerable Gate Logs & Security Risks</div>
+                <div class="comp-item-desc">Lost or forged paper visitor books; unauthorized overnight guests roaming hostel wings unchecked.</div>
+            </div>
+        </div>
+
+        <div class="comp-column">
+            <div class="comp-col-header solution">
+                <span>✅</span> The HostelNest Digital Solution
+            </div>
+            <div class="comp-item solution">
+                <div class="comp-item-title">1-Click M-Pesa Verification (KES)</div>
+                <div class="comp-item-desc">Finance matches transaction codes directly in KES; room confirmation occurs only after verified payment.</div>
+            </div>
+            <div class="comp-item solution">
+                <div class="comp-item-title">Digital Check-In / Out Inventory Checklist</div>
+                <div class="comp-item-desc">Handover inspection rates mattresses, desks, and keys; automatically assesses damage fines against caution fees.</div>
+            </div>
+            <div class="comp-item solution">
+                <div class="comp-item-title">Live Leave-Aware Task Scheduling</div>
+                <div class="comp-item-desc">Workers apply for digital leave. Task assignment flags staff status: <b>(Available)</b> vs. <b>(ON LEAVE)</b>.</div>
+            </div>
+            <div class="comp-item solution">
+                <div class="comp-item-title">Digital Visitor Book & Curfew Control</div>
+                <div class="comp-item-desc">Guards log visitors in 30 seconds with 1-click checkout, and curfew delays are logged with disciplinary actions.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="impact-banner">
+        <div class="impact-stat">
+            <div class="impact-val">100%</div>
+            <div class="impact-lbl">Elimination of Payment Fraud & Unverified Codes</div>
+        </div>
+        <div class="impact-stat">
+            <div class="impact-val">80%+</div>
+            <div class="impact-lbl">Recovery of Damaged Room Asset Costs via Fines</div>
+        </div>
+        <div class="impact-stat">
+            <div class="impact-val">3x Faster</div>
+            <div class="impact-lbl">Maintenance Turnaround with Scheduled Due Dates</div>
+        </div>
+    </div>
+
+    <div class="slide-footer">
+        <div>Business Impact Analysis</div>
+        <div>Page <span class="slide-number">2 / 4</span></div>
+    </div>
+</div>
+
+<!-- ========================================== SLIDE 3 ========================================== -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="brand-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            </svg>
+            <span>HOSTELNEST</span>
+        </div>
+        <div class="slide-tag">Role Architecture & Logins • Slide 3 of 4</div>
+    </div>
+
+    <div>
+        <h2 class="content-title">Role-Based Access Control & User Account Matrix</h2>
+        <p class="content-subtitle">Tailored operational dashboards ensuring privacy, data security, and clear accountability across all staff.</p>
+    </div>
+
+    <div class="roles-grid">
+        <!-- Super Admin -->
+        <div class="role-card" style="border-top: 3px solid #3b82f6;">
+            <div>
+                <div class="role-header">
+                    <div class="role-badge-icon" style="background: rgba(59, 130, 246, 0.2); color: #60a5fa;">🛡️</div>
+                    <div>
+                        <div class="role-title">Super Administrator</div>
+                        <div class="role-login">admin@dms.com</div>
+                    </div>
+                </div>
+                <ul class="role-features">
+                    <li>Panoramic KPIs (Revenue, Occupancy, Staff).</li>
+                    <li><b>Visit & Login IP Audit Log</b> tracking user IP, browser & failed attempts.</li>
+                    <li>Master control over pricing schedules in KES.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Finance Officer -->
+        <div class="role-card" style="border-top: 3px solid #10b981;">
+            <div>
+                <div class="role-header">
+                    <div class="role-badge-icon" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">💰</div>
+                    <div>
+                        <div class="role-title">Finance Officer</div>
+                        <div class="role-login">finance@dms.com</div>
+                    </div>
+                </div>
+                <ul class="role-features">
+                    <li>Student fee queue in Kenyan Shillings (KES).</li>
+                    <li>M-Pesa transaction code verification.</li>
+                    <li>1-click Approve / Reject payment actions.</li>
+                    <li>Monthly revenue collection bar chart.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- HR Manager -->
+        <div class="role-card" style="border-top: 3px solid #f59e0b;">
+            <div>
+                <div class="role-header">
+                    <div class="role-badge-icon" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24;">👥</div>
+                    <div>
+                        <div class="role-title">Human Resources Manager</div>
+                        <div class="role-login">hr@dms.com</div>
+                    </div>
+                </div>
+                <ul class="role-features">
+                    <li>Worker onboarding with auto-credential emails.</li>
+                    <li><b>Staff Leave Approvals</b> (Annual, Sick, Unpaid).</li>
+                    <li>Leave-Aware task assignment with live availability.</li>
+                    <li>Set priority urgency & scheduled deadlines.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Hostel Worker -->
+        <div class="role-card" style="border-top: 3px solid #06b6d4;">
+            <div>
+                <div class="role-header">
+                    <div class="role-badge-icon" style="background: rgba(6, 182, 212, 0.2); color: #22d3ee;">🔧</div>
+                    <div>
+                        <div class="role-title">Hostel Worker / Technician</div>
+                        <div class="role-login">worker@dms.com</div>
+                    </div>
+                </div>
+                <ul class="role-features">
+                    <li>Dedicated technician work order dashboard.</li>
+                    <li>1-click "Start Work" and "Mark Resolved".</li>
+                    <li>Log action taken and replacement parts fitted.</li>
+                    <li>Submit digital leave applications.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Security & Wardens -->
+        <div class="role-card" style="border-top: 3px solid #8b5cf6;">
+            <div>
+                <div class="role-header">
+                    <div class="role-badge-icon" style="background: rgba(139, 92, 246, 0.2); color: #a78bfa;">📋</div>
+                    <div>
+                        <div class="role-title">Security & Wardens</div>
+                        <div class="role-login">admin@dms.com / gate</div>
+                    </div>
+                </div>
+                <ul class="role-features">
+                    <li><b>Visitor Log Book</b> with 1-click checkout.</li>
+                    <li><b>Curfew Infraction Tracker</b> & disciplinary action.</li>
+                    <li><b>Room Inventory Checklist</b> (Check-In & Check-Out handover with damage fee assessment).</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Student Residents -->
+        <div class="role-card" style="border-top: 3px solid #ec4899;">
+            <div>
+                <div class="role-header">
+                    <div class="role-badge-icon" style="background: rgba(236, 72, 153, 0.2); color: #f472b6;">🎓</div>
+                    <div>
+                        <div class="role-title">Student Residents</div>
+                        <div class="role-login">student@dms.com</div>
+                    </div>
+                </div>
+                <ul class="role-features">
+                    <li>Select room tier (Economy, Standard, Private).</li>
+                    <li>Submit M-Pesa reference code for verification.</li>
+                    <li>Confirm room inventory checklist upon arrival.</li>
+                    <li>Submit maintenance requests directly.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide-footer">
+        <div>Initial Test Password for All Accounts: <span style="color: #38bdf8; font-weight: bold;">Henry254@!</span></div>
+        <div>Page <span class="slide-number">3 / 4</span></div>
+    </div>
+</div>
+
+<!-- ========================================== SLIDE 4 ========================================== -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="brand-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            </svg>
+            <span>HOSTELNEST</span>
+        </div>
+        <div class="slide-tag">Client Onboarding & Commercial Roadmap • Slide 4 of 4</div>
+    </div>
+
+    <div>
+        <h2 class="content-title">What Next When a Client Purchases?</h2>
+        <p class="content-subtitle">A seamless 14-day turnkey onboarding playbook to transition from manual books to automated cloud operations.</p>
+    </div>
+
+    <div class="roadmap-timeline">
+        <div class="timeline-step">
+            <div>
+                <div class="step-days">Days 1 – 3</div>
+                <div class="step-title">1. Facility Architecture</div>
+            </div>
+            <div class="step-tasks">
+                • Map Blocks, Floors & Rooms.<br>
+                • Set semester prices in KES.<br>
+                • Collect logo, colors & domain.
+            </div>
+        </div>
+
+        <div class="timeline-step">
+            <div>
+                <div class="step-days">Days 4 – 6</div>
+                <div class="step-title">2. Cloud Deployment</div>
+            </div>
+            <div class="step-tasks">
+                • Provision secure Ubuntu cloud VPS.<br>
+                • Configure SSL & automated daily backups.<br>
+                • Set up SMTP mailer for auto-credentials.
+            </div>
+        </div>
+
+        <div class="timeline-step">
+            <div>
+                <div class="step-days">Days 7 – 9</div>
+                <div class="step-title">3. Data Migration</div>
+            </div>
+            <div class="step-tasks">
+                • Upload staff roster with assigned blocks.<br>
+                • Import student records via CSV template.<br>
+                • Perform initial room inventory audit.
+            </div>
+        </div>
+
+        <div class="timeline-step active">
+            <div>
+                <div class="step-days">Days 10 – 12</div>
+                <div class="step-title">4. Staff Training</div>
+            </div>
+            <div class="step-tasks">
+                • Finance: M-Pesa approval workflows.<br>
+                • HR: Worker leaves & task scheduling.<br>
+                • Guards: Mobile/Tablet gate visitor logs.
+            </div>
+        </div>
+
+        <div class="timeline-step">
+            <div>
+                <div class="step-days">Days 13 – 14</div>
+                <div class="step-title">5. Go-Live & Handover</div>
+            </div>
+            <div class="step-tasks">
+                • Retire paper gate books & receipt pads.<br>
+                • Handover Super Admin master account.<br>
+                • Verify IP security audit log.
+            </div>
+        </div>
+    </div>
+
+    <div class="commercial-box">
+        <div class="comm-model">
+            <div class="comm-badge">Model A • Recurring SaaS</div>
+            <div class="comm-title">Monthly Subscription (Per-Bed)</div>
+            <div class="comm-desc">
+                Ideal for ongoing partnerships. Includes cloud hosting, automated daily database backups, software security patches, and 24/7 dedicated technical support.
+            </div>
+            <div class="comm-price">KSh 150 – 250 / bed / month</div>
+        </div>
+
+        <div class="comm-model" style="border-left: 1px solid rgba(255,255,255,0.1); padding-left: 20px;">
+            <div class="comm-badge" style="color: #60a5fa;">Model B • Enterprise License</div>
+            <div class="comm-title">One-Time License + Annual Support</div>
+            <div class="comm-desc">
+                Full institutional buyout. Includes facility mapping, custom branding, complete on-premise/cloud deployment, staff training, and 20% annual SLA maintenance.
+            </div>
+            <div class="comm-price">KSh 150,000 – 350,000 + 20% AMC</div>
+        </div>
+    </div>
+
+    <div class="slide-footer">
+        <div>HostelNest Commercial Operations • Ready for Institutional Rollout</div>
+        <div>Page <span class="slide-number">4 / 4</span></div>
+    </div>
+</div>
+
+</body>
+</html>
