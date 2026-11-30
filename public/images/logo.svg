@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" fill="none">
+    <defs>
+        <linearGradient id="primaryGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#2563EB"/>
+            <stop offset="100%" stop-color="#0284C7"/>
+        </linearGradient>
+        <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38BDF8"/>
+            <stop offset="100%" stop-color="#0EA5E9"/>
+        </linearGradient>
+    </defs>
+    
+    <!-- Modern Emblem Icon -->
+    <rect x="4" y="6" width="52" height="52" rx="14" fill="url(#primaryGrad)"/>
+    
+    <!-- Architectural Roof & Living Structure -->
+    <path d="M15 32L30 18L45 32" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    
+    <!-- Building / Doorway & Windows -->
+    <rect x="21" y="32" width="18" height="18" rx="3" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
+    <path d="M26 38H34M30 32V50" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="39" cy="23" r="2.5" fill="url(#accentGrad)"/>
+
+    <!-- Brand Typography -->
+    <text x="68" y="38" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="800" letter-spacing="-0.5">
+        <tspan fill="#0F172A">Hostel</tspan><tspan fill="#2563EB">Nest</tspan>
+    </text>
+    
+    <!-- Tagline -->
+    <text x="69" y="52" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="600" letter-spacing="1.8" fill="#64748B">
+        RESIDENCE MANAGEMENT
+    </text>
+</svg>

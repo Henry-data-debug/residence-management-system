@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Filament\Resources\RoomInventoryResource\Pages;
+
+use App\Filament\Resources\RoomInventoryResource;
+use Filament\Actions;
+use Filament\Resources\Pages\ListRecords;
+
+class ListRoomInventories extends ListRecords
+{
+    protected static string $resource = RoomInventoryResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Actions\CreateAction::make()->label('New Room Inventory Checklist'),
+        ];
+    }
+}
