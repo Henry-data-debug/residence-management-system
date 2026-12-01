@@ -325,11 +325,11 @@
         min-height: 100vh;
     }
 
-    /* Sidebar */
+    /* ================= PREMIUM OBSIDIAN SIDEBAR ================= */
     .sidebar {
-        width: 264px;
-        background: #ffffff;
-        border-right: 1px solid var(--border);
+        width: 268px;
+        background: #0e131a;
+        border-right: 1px solid rgba(255, 255, 255, 0.06);
         display: flex;
         flex-direction: column;
         position: fixed;
@@ -337,15 +337,17 @@
         bottom: 0;
         left: 0;
         z-index: 40;
-        transition: transform 0.2s ease;
+        transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+        color: #cbd5e1;
     }
 
     .sidebar-header {
-        height: 64px;
+        height: 68px;
         padding: 0 20px;
         display: flex;
         align-items: center;
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        flex-shrink: 0;
     }
 
     .sidebar-header svg {
@@ -356,68 +358,258 @@
     .sidebar-nav {
         flex: 1;
         overflow-y: auto;
-        padding: 16px 12px;
+        padding: 16px 14px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
     }
 
-    .nav-group-label {
+    .sidebar-nav::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .sidebar-nav::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .sidebar-nav::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 999px;
+    }
+
+    .sidebar-nav::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.28);
+    }
+
+    .nav-group {
+        margin-top: 8px;
+    }
+
+    .nav-group-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px 6px;
+        cursor: pointer;
+        user-select: none;
+        border-radius: 8px;
+        transition: color 0.15s ease;
+    }
+
+    .nav-group-title {
         font-size: 11px;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.6px;
-        color: #94a3b8;
-        padding: 12px 12px 6px;
+        letter-spacing: 0.09em;
+        color: #6b7280;
+        transition: color 0.15s ease;
+    }
+
+    .nav-group-header:hover .nav-group-title,
+    .nav-group-header:hover .nav-chevron {
+        color: #cbd5e1;
+    }
+
+    .nav-group-right {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .nav-group-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #ef4444;
+    }
+
+    .nav-chevron {
+        width: 14px;
+        height: 14px;
+        color: #6b7280;
+        transition: transform 0.2s ease, color 0.15s ease;
+    }
+
+    .nav-group.open .nav-chevron {
+        transform: rotate(180deg);
+    }
+
+    .nav-group-items {
+        display: none;
+        padding-top: 2px;
+        padding-bottom: 4px;
+    }
+
+    .nav-group.open .nav-group-items {
+        display: block;
     }
 
     .nav-item {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 9px 12px;
-        margin-bottom: 2px;
-        border-radius: 8px;
-        color: #475569;
+        padding: 10px 13px;
+        margin-bottom: 3px;
+        border-radius: 10px;
+        color: #9ca3af;
         font-size: 13.5px;
         font-weight: 500;
         cursor: pointer;
-        transition: all 0.15s;
+        transition: all 0.16s ease;
         user-select: none;
+        white-space: nowrap;
     }
 
     .nav-item-left {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 11px;
+        min-width: 0;
+    }
+
+    .nav-item-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .nav-svg {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        color: #6b7280;
+        transition: color 0.16s ease;
     }
 
     .nav-item:hover {
-        background: #f1f5f9;
-        color: var(--text);
+        background: rgba(255, 255, 255, 0.055);
+        color: #f3f4f6;
+    }
+
+    .nav-item:hover .nav-svg {
+        color: #e5e7eb;
     }
 
     .nav-item.active {
-        background: var(--primary-light);
-        color: var(--primary);
+        background: linear-gradient(135deg, #10d8a1 0%, #05b384 100%);
+        color: #ffffff;
         font-weight: 600;
+        box-shadow: 0 6px 18px rgba(16, 216, 161, 0.24);
+    }
+
+    .nav-item.active .nav-svg {
+        color: #ffffff;
     }
 
     .nav-badge {
+        min-width: 21px;
+        height: 21px;
+        padding: 0 6px;
+        border-radius: 999px;
         font-size: 11px;
         font-weight: 700;
-        padding: 1px 7px;
-        border-radius: 999px;
-        background: #e2e8f0;
-        color: #334155;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #ef4444;
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35);
     }
 
-    .nav-item.active .nav-badge {
-        background: var(--primary);
+    .nav-badge.info {
+        background: #0ea5e9;
+        box-shadow: 0 2px 6px rgba(14, 165, 233, 0.3);
+    }
+
+    .sidebar-footer {
+        padding: 14px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        background: rgba(255, 255, 255, 0.02);
+        flex-shrink: 0;
+    }
+
+    .sidebar-user-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sidebar-user-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .sidebar-avatar {
+        position: relative;
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #10b981, #0284c7);
         color: #ffffff;
+        font-size: 12px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .sidebar-avatar::after {
+        content: "";
+        position: absolute;
+        bottom: -2px;
+        right: -2px;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #10d8a1;
+        border: 2px solid #0e131a;
+    }
+
+    .sidebar-user-name {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #f1f5f9;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .sidebar-user-role {
+        font-size: 10.5px;
+        color: #94a3b8;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .sidebar-logout-btn {
+        background: transparent;
+        border: none;
+        color: #94a3b8;
+        cursor: pointer;
+        padding: 6px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s;
+    }
+
+    .sidebar-logout-btn:hover {
+        background: rgba(239, 68, 68, 0.16);
+        color: #f87171;
     }
 
     /* Main Content Area */
     .main-area {
         flex: 1;
-        margin-left: 264px;
+        margin-left: 268px;
         display: flex;
         flex-direction: column;
         min-width: 0;
@@ -1104,7 +1296,7 @@
                 <svg viewBox="0 0 280 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <linearGradient id="sidePrimary" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#2563EB"/>
+                            <stop offset="0%" stop-color="#10D8A1"/>
                             <stop offset="100%" stop-color="#0284C7"/>
                         </linearGradient>
                     </defs>
@@ -1112,9 +1304,9 @@
                     <path d="M15 32L30 18L45 32" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
                     <rect x="21" y="32" width="18" height="18" rx="3" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
                     <path d="M26 38H34M30 32V50" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
-                    <circle cx="39" cy="23" r="2.5" fill="#38BDF8"/>
-                    <text x="68" y="38" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="26" font-weight="800" letter-spacing="-0.5">
-                        <tspan fill="#0F172A">Hostel</tspan><tspan fill="#2563EB">Nest</tspan>
+                    <circle cx="39" cy="23" r="2.5" fill="#A7F3D0"/>
+                    <text x="68" y="38" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="25" font-weight="800" letter-spacing="-0.5">
+                        <tspan fill="#F8FAFC">Hostel</tspan><tspan fill="#10D8A1">Nest</tspan>
                     </text>
                     <text x="69" y="52" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9" font-weight="600" letter-spacing="1.8" fill="#64748B">
                         RESIDENCE MANAGEMENT
@@ -1122,6 +1314,24 @@
                 </svg>
             </div>
             <nav class="sidebar-nav" id="sidebarNav"></nav>
+            <div class="sidebar-footer">
+                <div class="sidebar-user-card">
+                    <div class="sidebar-user-left">
+                        <div class="sidebar-avatar" id="sideAvatar">SA</div>
+                        <div style="min-width:0;">
+                            <div class="sidebar-user-name" id="sideUserName">Super Admin</div>
+                            <div class="sidebar-user-role" id="sideUserRole">Super Admin</div>
+                        </div>
+                    </div>
+                    <button class="sidebar-logout-btn" onclick="handleLogout()" title="Sign out">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
         </aside>
 
         <!-- Main Area -->
@@ -1533,6 +1743,18 @@ function enterAccount(user) {
     document.getElementById('topbarName').textContent = user.name;
     document.getElementById('topbarRole').textContent = getRoleLabel(user.role);
     document.getElementById('topbarAvatar').textContent = getInitials(user.name);
+    const sideName = document.getElementById('sideUserName');
+    const sideRole = document.getElementById('sideUserRole');
+    const sideAv = document.getElementById('sideAvatar');
+    if (sideName) sideName.textContent = user.name;
+    if (sideRole) sideRole.textContent = getRoleLabel(user.role);
+    if (sideAv) sideAv.textContent = getInitials(user.name);
+
+    // Default open group tailored to role
+    openNavGroups = {};
+    if (user.role === 'finance' || user.role === 'student' || user.role === 'admin') openNavGroups['finance'] = true;
+    if (user.role === 'hr') openNavGroups['hr'] = true;
+    if (user.role === 'worker') openNavGroups['hostel'] = true;
 
     activePage = 'dashboard';
     renderSidebar();
@@ -1550,8 +1772,27 @@ function handleLogout() {
 }
 
 // =========================================================================
-// 4. ROLE-BASED NAVIGATION
+// 4. ROLE-BASED NAVIGATION (PREMIUM SVG ICONS + COLLAPSIBLE ACCORDION GROUPS)
 // =========================================================================
+let openNavGroups = { finance: true };
+
+const NAV_ICONS = {
+    dashboard: `<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
+    deposits: `<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><circle cx="17" cy="15" r="1"/></svg>`,
+    reservations: `<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`,
+    prices: `<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>`,
+    rooms: `<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg>`,
+    inventories: `<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>`,
+    maintenances: `<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
+    workers: `<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+    leaves: `<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+    visitors: `<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>`,
+    curfews: `<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+    login_logs: `<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>`,
+    users: `<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+    chevron: `<svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`
+};
+
 function getNavigationForRole(role) {
     const pendingDeposits = DB.deposits.filter(d => d.status === 'pending').length;
     const pendingLeaves = DB.leaves.filter(l => l.status === 'pending').length;
@@ -1560,52 +1801,64 @@ function getNavigationForRole(role) {
 
     const groups = [
         {
+            key: 'top',
             label: null,
-            items: [{ id: 'dashboard', icon: '🏠', label: 'Dashboard', roles: ['admin','finance','hr','worker','student'] }]
+            items: [{ id: 'dashboard', label: 'Dashboard', roles: ['admin','finance','hr','worker','student'] }]
         },
         {
-            label: 'Finance & Billing',
+            key: 'finance',
+            label: 'Finance',
             items: [
-                { id: 'deposits', icon: '💰', label: 'Fees & Payments (KES)', badge: pendingDeposits || null, roles: ['admin','finance','student'] },
-                { id: 'reservations', icon: '🛏️', label: 'Room Reservations', roles: ['admin','finance','student'] },
-                { id: 'prices', icon: '🏷️', label: 'Room Pricing (KES)', roles: ['admin','finance'] }
+                { id: 'deposits', label: 'Fees & Payments', badge: pendingDeposits || null, badgeType: 'alert', roles: ['admin','finance','student'] },
+                { id: 'reservations', label: 'Reservations', roles: ['admin','finance','student'] },
+                { id: 'prices', label: 'Room Pricing', roles: ['admin','finance'] }
             ]
         },
         {
-            label: 'Hostel Management',
+            key: 'hostel',
+            label: 'Hostel Operations',
             items: [
-                { id: 'rooms', icon: '🏢', label: 'Apartments & Rooms', roles: ['admin','hr'] },
-                { id: 'inventories', icon: '📋', label: 'Room Inventory & Check-In/Out', roles: ['admin','hr','worker','student'] },
-                { id: 'maintenances', icon: '🔧', label: 'Maintenance & Work Orders', badge: openMaint || null, roles: ['admin','hr','worker','student'] }
+                { id: 'rooms', label: 'Apartments & Rooms', roles: ['admin','hr'] },
+                { id: 'inventories', label: 'Room Inventory', roles: ['admin','hr','worker','student'] },
+                { id: 'maintenances', label: 'Maintenance', badge: openMaint || null, badgeType: 'alert', roles: ['admin','hr','worker','student'] }
             ]
         },
         {
+            key: 'hr',
             label: 'Human Resources',
             items: [
-                { id: 'workers', icon: '👥', label: 'Staff & Workers', roles: ['admin','hr'] },
-                { id: 'leaves', icon: '📅', label: 'Staff Leaves & Off-Duty', badge: pendingLeaves || null, roles: ['admin','hr','worker'] }
+                { id: 'workers', label: 'Staff & Workers', roles: ['admin','hr'] },
+                { id: 'leaves', label: 'Staff Leaves', badge: pendingLeaves || null, badgeType: 'alert', roles: ['admin','hr','worker'] }
             ]
         },
         {
+            key: 'security',
             label: 'Security & Gate',
             items: [
-                { id: 'visitors', icon: '🪪', label: 'Visitor Log Book', badge: activeVisitors || null, roles: ['admin','hr','worker'] },
-                { id: 'curfews', icon: '⏰', label: 'Curfew & Late Arrivals', roles: ['admin','hr','worker'] }
+                { id: 'visitors', label: 'Visitor Log Book', badge: activeVisitors || null, badgeType: 'info', roles: ['admin','hr','worker'] },
+                { id: 'curfews', label: 'Curfew Logs', roles: ['admin','hr','worker'] }
             ]
         },
         {
-            label: 'System Administration',
+            key: 'admin',
+            label: 'Administration',
             items: [
-                { id: 'login_logs', icon: '🛡️', label: 'Visit & Login Logs', roles: ['admin'] },
-                { id: 'users', icon: '👤', label: 'User Accounts', roles: ['admin'] }
+                { id: 'login_logs', label: 'Login Audit Logs', roles: ['admin'] },
+                { id: 'users', label: 'User Accounts', roles: ['admin'] }
             ]
         }
     ];
 
     return groups.map(g => ({
+        key: g.key,
         label: g.label,
         items: g.items.filter(i => i.roles.includes(role))
     })).filter(g => g.items.length > 0);
+}
+
+function toggleNavGroup(groupKey) {
+    openNavGroups[groupKey] = !openNavGroups[groupKey];
+    renderSidebar();
 }
 
 function renderSidebar() {
@@ -1614,20 +1867,41 @@ function renderSidebar() {
     let html = '';
 
     groups.forEach(group => {
-        if (group.label) {
-            html += `<div class="nav-group-label">${group.label}</div>`;
+        const hasActive = group.items.some(i => i.id === activePage);
+        if (hasActive && group.label) {
+            openNavGroups[group.key] = true;
         }
-        group.items.forEach(item => {
+        const isOpen = !group.label || !!openNavGroups[group.key];
+        const hasBadge = group.items.some(i => i.badge && i.badge > 0);
+
+        const itemsHtml = group.items.map(item => `
+            <div class="nav-item ${activePage === item.id ? 'active' : ''}" onclick="navigateTo('${item.id}')">
+                <div class="nav-item-left">
+                    ${NAV_ICONS[item.id] || ''}
+                    <span class="nav-item-label">${item.label}</span>
+                </div>
+                ${item.badge ? `<span class="nav-badge ${item.badgeType === 'info' ? 'info' : ''}">${item.badge}</span>` : ''}
+            </div>
+        `).join('');
+
+        if (!group.label) {
+            html += `<div style="margin-bottom:8px;">${itemsHtml}</div>`;
+        } else {
             html += `
-                <div class="nav-item ${activePage === item.id ? 'active' : ''}" onclick="navigateTo('${item.id}')">
-                    <div class="nav-item-left">
-                        <span>${item.icon}</span>
-                        <span>${item.label}</span>
+                <div class="nav-group ${isOpen ? 'open' : ''}">
+                    <div class="nav-group-header" onclick="toggleNavGroup('${group.key}')">
+                        <span class="nav-group-title">${group.label}</span>
+                        <div class="nav-group-right">
+                            ${!isOpen && hasBadge ? '<span class="nav-group-dot" title="Pending items"></span>' : ''}
+                            ${NAV_ICONS.chevron}
+                        </div>
                     </div>
-                    ${item.badge ? `<span class="nav-badge">${item.badge}</span>` : ''}
+                    <div class="nav-group-items">
+                        ${itemsHtml}
+                    </div>
                 </div>
             `;
-        });
+        }
     });
 
     nav.innerHTML = html;

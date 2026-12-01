@@ -34,7 +34,8 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->profile()
             ->registration(Register::class)
-            ->spa() 
+            ->spa()
+            ->sidebarCollapsibleOnDesktop()
             ->colors([
                 'primary' => Color::Blue
             ])
