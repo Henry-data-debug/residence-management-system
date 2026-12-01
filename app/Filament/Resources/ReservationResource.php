@@ -85,14 +85,22 @@ class ReservationResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->searchPlaceholder('Search student name, phone, email...')
             ->columns([
                 Tables\Columns\TextColumn::make('user.name')
-                    ->numeric()
                     ->label('Student Name')
+                    ->description(fn (Reservation $record) => $record->user?->phone_number ?? '')
+                    ->searchable(['name', 'phone_number', 'email'])
                     ->sortable(),
                 
+                Tables\Columns\TextColumn::make('user.phone_number')
+                    ->label('Phone')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+
                 Tables\Columns\TextColumn::make('user.email')
                     ->alignCenter()
+                    ->searchable()
                     ->label('Email'),
 
                 Tables\Columns\TextColumn::make('room_id')

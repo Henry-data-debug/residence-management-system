@@ -155,10 +155,12 @@ class WorkerResource extends Resource
                     ->searchable(),
 
                 Tables\Columns\TextColumn::make('assigned_block')
-                    ->label('Hostel Block'),
+                    ->label('Hostel Block')
+                    ->searchable(),
 
                 Tables\Columns\TextColumn::make('user.phone_number')
-                    ->label('Phone Number'),
+                    ->label('Phone Number')
+                    ->searchable(),
 
                 Tables\Columns\TextColumn::make('status')
                     ->badge()

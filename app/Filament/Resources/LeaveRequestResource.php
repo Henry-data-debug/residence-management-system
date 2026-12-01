@@ -128,13 +128,14 @@ class LeaveRequestResource extends Resource
         $isHRorAdmin = in_array($user?->role, ['admin', 'hr', 'fmd']);
 
         return $table
+            ->searchPlaceholder('Search worker name or phone...')
             ->columns([
                 Tables\Columns\TextColumn::make('worker.user.name')
                     ->label('Staff Member')
-                    ->searchable()
+                    ->searchable(['name', 'phone_number', 'email'])
                     ->sortable()
                     ->weight('bold')
-                    ->description(fn (LeaveRequest $record) => ($record->worker?->job_title ?? 'Staff') . ' • ' . ($record->worker?->department ?? '')),
+                    ->description(fn (LeaveRequest $record) => ($record->worker?->user?->phone_number ?? '') . ' • ' . ($record->worker?->job_title ?? 'Staff')),
 
                 Tables\Columns\BadgeColumn::make('leave_type')
                     ->label('Leave Type')

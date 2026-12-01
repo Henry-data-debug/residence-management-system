@@ -195,6 +195,7 @@ class RoomInventoryResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->searchPlaceholder('Search room, student name, or phone...')
             ->columns([
                 Tables\Columns\TextColumn::make('room.room_number')
                     ->label('Room')
@@ -205,8 +206,9 @@ class RoomInventoryResource extends Resource
 
                 Tables\Columns\TextColumn::make('student.name')
                     ->label('Resident Student')
+                    ->description(fn (RoomInventory $record) => $record->student?->phone_number ?? '')
                     ->placeholder('Unassigned Room')
-                    ->searchable(),
+                    ->searchable(['name', 'phone_number']),
 
                 Tables\Columns\BadgeColumn::make('inspection_type')
                     ->label('Inspection')

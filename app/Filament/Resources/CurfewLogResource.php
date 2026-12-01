@@ -83,12 +83,13 @@ class CurfewLogResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->searchPlaceholder('Search student name or phone...')
             ->columns([
                 Tables\Columns\TextColumn::make('student.name')
                     ->label('Resident Student')
                     ->weight('bold')
                     ->sortable()
-                    ->searchable()
+                    ->searchable(['name', 'phone_number'])
                     ->description(fn (CurfewLog $record) => $record->student?->phone_number ?? ''),
 
                 Tables\Columns\TextColumn::make('entry_time')

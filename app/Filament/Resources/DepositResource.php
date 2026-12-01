@@ -12,6 +12,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
+use Illuminate\Database\Eloquent\Builder;
 
 class DepositResource extends Resource
 {
@@ -97,11 +98,18 @@ class DepositResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->searchPlaceholder('Search name, phone, M-Pesa ref...')
             ->columns([
                 Tables\Columns\TextColumn::make('user.name')
                     ->label('Student')
+                    ->description(fn (Deposit $record) => $record->user?->phone_number ?? '')
                     ->sortable()
-                    ->searchable(),
+                    ->searchable(['name', 'phone_number', 'email']),
+
+                Tables\Columns\TextColumn::make('user.phone_number')
+                    ->label('Phone')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\TextColumn::make('amount')
                     ->label('Amount')
@@ -146,6 +154,25 @@ class DepositResource extends Resource
                     }),
             ])
             ->filters([
+                Tables\Filters\Filter::make('date_range')
+                    ->label('Payment Date Range')
+                    ->form([
+                        Forms\Components\DatePicker::make('date_from')
+                            ->label('From Date'),
+                        Forms\Components\DatePicker::make('date_until')
+                            ->label('Until Date'),
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        return $query
+                            ->when(
+                                $data['date_from'] ?? null,
+                                fn (Builder $query, $date): Builder => $query->whereDate('date', '>=', $date),
+                            )
+                            ->when(
+                                $data['date_until'] ?? null,
+                                fn (Builder $query, $date): Builder => $query->whereDate('date', '<=', $date),
+                            );
+                    }),
                 Tables\Filters\SelectFilter::make('status')
                     ->options([
                         'pending' => 'Pending Verification',
@@ -153,11 +180,36 @@ class DepositResource extends Resource
                         'rejected' => 'Rejected',
                     ]),
                 Tables\Filters\SelectFilter::make('payment_method')
+                    ->label('Payment Method')
                     ->options([
                         'mpesa' => 'M-Pesa',
                         'bank_transfer' => 'Bank Transfer',
                         'cash' => 'Cash',
+                        'card' => 'Card',
                     ]),
+                Tables\Filters\Filter::make('amount_range')
+                    ->label('Amount Range (KES)')
+                    ->form([
+                        Forms\Components\TextInput::make('min_amount')
+                            ->label('Min Amount (KES)')
+                            ->numeric()
+                            ->prefix('KSh'),
+                        Forms\Components\TextInput::make('max_amount')
+                            ->label('Max Amount (KES)')
+                            ->numeric()
+                            ->prefix('KSh'),
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        return $query
+                            ->when(
+                                $data['min_amount'] ?? null,
+                                fn (Builder $query, $min): Builder => $query->where('amount', '>=', $min),
+                            )
+                            ->when(
+                                $data['max_amount'] ?? null,
+                                fn (Builder $query, $max): Builder => $query->where('amount', '<=', $max),
+                            );
+                    }),
             ])
             ->actions([
                 Tables\Actions\Action::make('approve')

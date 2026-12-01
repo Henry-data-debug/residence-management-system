@@ -113,11 +113,12 @@ class VisitorLogResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->searchPlaceholder('Search visitor name, phone, ID, student...')
             ->columns([
                 Tables\Columns\TextColumn::make('visitor_name')
                     ->label('Visitor')
                     ->weight('bold')
-                    ->searchable()
+                    ->searchable(['visitor_name', 'visitor_phone', 'visitor_id_number'])
                     ->sortable()
                     ->description(fn (VisitorLog $record) => $record->visitor_phone . ($record->visitor_id_number ? ' • ID: ' . $record->visitor_id_number : '')),
 

@@ -139,16 +139,18 @@ class MaintenanceResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->searchPlaceholder('Search student name, phone, worker, issue...')
             ->columns([
                 Tables\Columns\TextColumn::make('reservation.user.name')
                     ->label('Student / Room')
                     ->description(function (Maintenance $record) {
                         $apt = $record->reservation?->room?->apartment?->number ?? 'N/A';
                         $rm = $record->reservation?->room?->room_number ?? 'N/A';
-                        return "Apt {$apt}, Rm {$rm}";
+                        $phone = $record->reservation?->user?->phone_number ? ' • ' . $record->reservation->user->phone_number : '';
+                        return "Apt {$apt}, Rm {$rm}{$phone}";
                     })
                     ->sortable()
-                    ->searchable(),
+                    ->searchable(['name', 'phone_number']),
 
                 Tables\Columns\TextColumn::make('type')
                     ->label('Issue')

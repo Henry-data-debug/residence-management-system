@@ -668,28 +668,116 @@
     .table-toolbar {
         padding: 14px 18px;
         border-bottom: 1px solid var(--border);
+        background: #fcfcfd;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .toolbar-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 10px;
+    }
+
+    .filter-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .filter-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .search-wrap {
+        position: relative;
+        flex: 1;
+        min-width: 240px;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 11px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 13px;
+        color: #94a3b8;
+        pointer-events: none;
+    }
+
+    .search-input {
+        width: 100%;
+        height: 36px;
+        padding: 6px 12px 6px 32px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 13px;
+        background: #ffffff;
+        color: var(--text);
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .search-input:focus, .filter-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .filter-control {
+        height: 36px;
+        padding: 6px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 12.5px;
+        background: #ffffff;
+        color: var(--text);
+        outline: none;
+        min-width: 130px;
+    }
+
+    .filter-control-sm {
+        min-width: 110px;
+        width: 120px;
+    }
+
+    .filter-summary-bar {
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
         gap: 10px;
+        padding-top: 8px;
+        border-top: 1px dashed #e2e8f0;
+        font-size: 12px;
+        color: #475569;
     }
 
-    .search-input {
-        width: 260px;
-        max-width: 100%;
-        height: 36px;
-        padding: 6px 12px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        font-size: 13px;
-        outline: none;
+    .summary-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
     }
 
-    .search-input:focus {
-        border-color: var(--primary);
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    .summary-pill {
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #334155;
     }
+
+    .summary-pill.green { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+    .summary-pill.amber { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+    .summary-pill.blue { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
 
     .table-responsive {
         overflow-x: auto;
@@ -1212,6 +1300,141 @@ function toggleSidebar() {
 
 function closeSidebarMobile() {
     document.getElementById('sidebar').classList.remove('open');
+}
+
+// =========================================================================
+// 2B. GLOBAL SEARCH & MODULE FILTER ENGINE (NO-FLICKER LIVE FILTERING)
+// =========================================================================
+const pageFilters = {};
+
+function getFilterState(page) {
+    if (!pageFilters[page]) {
+        pageFilters[page] = {
+            q: '',
+            status: 'all',
+            method: 'all',
+            datePreset: 'all',
+            dateFrom: '',
+            dateTo: '',
+            minAmount: '',
+            maxAmount: '',
+            tier: 'all',
+            dept: 'all',
+            priority: 'all',
+            type: 'all',
+            role: 'all',
+            gender: 'all',
+            avail: 'all',
+            action: 'all'
+        };
+    }
+    return pageFilters[page];
+}
+
+function setFilter(page, key, val, rerenderFnName) {
+    const st = getFilterState(page);
+    st[key] = val;
+    if (key === 'datePreset' && val !== 'custom') {
+        st.dateFrom = '';
+        st.dateTo = '';
+        const df = document.getElementById('filterDateFrom');
+        const dt = document.getElementById('filterDateTo');
+        if (df) df.value = '';
+        if (dt) dt.value = '';
+    }
+    if ((key === 'dateFrom' || key === 'dateTo') && val) {
+        st.datePreset = 'custom';
+        const dp = document.getElementById('filterDatePreset');
+        if (dp) dp.value = 'custom';
+    }
+    if (typeof window[rerenderFnName] === 'function') {
+        window[rerenderFnName]();
+    }
+}
+
+function resetFilters(page) {
+    delete pageFilters[page];
+    renderPage();
+}
+
+function hasActiveFilters(page) {
+    const st = getFilterState(page);
+    return !!(
+        st.q.trim() ||
+        st.status !== 'all' ||
+        st.method !== 'all' ||
+        st.datePreset !== 'all' ||
+        st.dateFrom ||
+        st.dateTo ||
+        st.minAmount ||
+        st.maxAmount ||
+        st.tier !== 'all' ||
+        st.dept !== 'all' ||
+        st.priority !== 'all' ||
+        st.type !== 'all' ||
+        st.role !== 'all' ||
+        st.gender !== 'all' ||
+        st.avail !== 'all' ||
+        st.action !== 'all'
+    );
+}
+
+function getUserPhone(userId, fallbackName = '') {
+    const u = DB.users.find(x => (userId && x.id === userId) || (fallbackName && x.name === fallbackName));
+    return u ? (u.phone || '') : '';
+}
+
+function normalizeStr(v) {
+    return String(v || '').toLowerCase().trim();
+}
+
+function normalizeDigits(v) {
+    return String(v || '').replace(/[\s\-\+\(\)]/g, '').toLowerCase();
+}
+
+function matchesQuery(query, fields) {
+    const q = normalizeStr(query);
+    if (!q) return true;
+    const qDigits = normalizeDigits(q);
+    return fields.some(f => {
+        const s = normalizeStr(f);
+        if (s.includes(q)) return true;
+        if (qDigits.length >= 3 && normalizeDigits(f).includes(qDigits)) return true;
+        return false;
+    });
+}
+
+function matchesDateRange(rawDateStr, st) {
+    const dateOnly = String(rawDateStr || '').substring(0, 10); // YYYY-MM-DD
+    if (!dateOnly) return true;
+
+    const todayStr = nowStamp().split(' ')[0];
+    const todayDate = new Date(todayStr + 'T00:00:00');
+    const rowDate = new Date(dateOnly + 'T00:00:00');
+
+    if (st.datePreset && st.datePreset !== 'all' && st.datePreset !== 'custom') {
+        if (st.datePreset === 'today') {
+            if (dateOnly !== todayStr) return false;
+        } else if (st.datePreset === '7d') {
+            const cut = new Date(todayDate);
+            cut.setDate(cut.getDate() - 7);
+            if (rowDate < cut) return false;
+        } else if (st.datePreset === '30d') {
+            const cut = new Date(todayDate);
+            cut.setDate(cut.getDate() - 30);
+            if (rowDate < cut) return false;
+        } else if (st.datePreset === 'this_month') {
+            if (dateOnly.substring(0, 7) !== todayStr.substring(0, 7)) return false;
+        } else if (st.datePreset === 'prev_month') {
+            const pm = new Date(todayDate.getFullYear(), todayDate.getMonth() - 1, 1);
+            const pmStr = `${pm.getFullYear()}-${String(pm.getMonth()+1).padStart(2,'0')}`;
+            if (dateOnly.substring(0, 7) !== pmStr) return false;
+        }
+    }
+
+    if (st.dateFrom && dateOnly < st.dateFrom) return false;
+    if (st.dateTo && dateOnly > st.dateTo) return false;
+    return true;
 }
 
 // =========================================================================
@@ -1750,30 +1973,93 @@ function initDashboardCharts(role) {
 }
 
 // =========================================================================
-// 7. FINANCE — FEES & PAYMENTS (KES)
+// 7. FINANCE — FEES & PAYMENTS (KES) WITH DATE, STATUS, METHOD & AMOUNT FILTERS
 // =========================================================================
 function renderDeposits(el) {
     const canApprove = ['admin', 'finance'].includes(currentUser.role);
-    let rows = DB.deposits;
-    if (currentUser.role === 'student') {
-        rows = rows.filter(d => d.user_id === currentUser.id);
-    }
+    const st = getFilterState('deposits');
 
     el.innerHTML = `
         <div class="page-header">
             <div>
                 <h1 class="page-title">Fees &amp; Payments (KES)</h1>
-                <p class="page-subtitle">Student fee deposits, M-Pesa transaction codes, and verification status.</p>
+                <p class="page-subtitle">Student fee deposits, M-Pesa transaction codes, date filtering, and verification status.</p>
             </div>
             <button class="btn-primary" onclick="openDepositModal()">+ Record Payment</button>
         </div>
 
         <div class="table-card">
+            <div class="table-toolbar">
+                <div class="toolbar-row">
+                    <div class="filter-field search-wrap">
+                        <label class="filter-label">Search Student / Phone / Ref</label>
+                        <div style="position:relative;">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" class="search-input" value="${st.q}" placeholder="Search name, phone, M-Pesa ref, room..." oninput="setFilter('deposits','q',this.value,'renderDepositsRows')">
+                        </div>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Quick Date</label>
+                        <select id="filterDatePreset" class="filter-control" onchange="setFilter('deposits','datePreset',this.value,'renderDepositsRows')">
+                            <option value="all" ${st.datePreset==='all'?'selected':''}>All Dates</option>
+                            <option value="today" ${st.datePreset==='today'?'selected':''}>Today</option>
+                            <option value="7d" ${st.datePreset==='7d'?'selected':''}>Last 7 Days</option>
+                            <option value="30d" ${st.datePreset==='30d'?'selected':''}>Last 30 Days</option>
+                            <option value="this_month" ${st.datePreset==='this_month'?'selected':''}>This Month</option>
+                            <option value="prev_month" ${st.datePreset==='prev_month'?'selected':''}>Last Month</option>
+                            <option value="custom" ${st.datePreset==='custom'?'selected':''}>Custom Range</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">From Date</label>
+                        <input id="filterDateFrom" type="date" class="filter-control" value="${st.dateFrom}" onchange="setFilter('deposits','dateFrom',this.value,'renderDepositsRows')">
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">To Date</label>
+                        <input id="filterDateTo" type="date" class="filter-control" value="${st.dateTo}" onchange="setFilter('deposits','dateTo',this.value,'renderDepositsRows')">
+                    </div>
+                </div>
+
+                <div class="toolbar-row">
+                    <div class="filter-field">
+                        <label class="filter-label">Status</label>
+                        <select class="filter-control" onchange="setFilter('deposits','status',this.value,'renderDepositsRows')">
+                            <option value="all" ${st.status==='all'?'selected':''}>All Statuses</option>
+                            <option value="pending" ${st.status==='pending'?'selected':''}>Pending</option>
+                            <option value="approved" ${st.status==='approved'?'selected':''}>Approved</option>
+                            <option value="rejected" ${st.status==='rejected'?'selected':''}>Rejected</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Payment Method</label>
+                        <select class="filter-control" onchange="setFilter('deposits','method',this.value,'renderDepositsRows')">
+                            <option value="all" ${st.method==='all'?'selected':''}>All Methods</option>
+                            <option value="mpesa" ${st.method==='mpesa'?'selected':''}>M-Pesa</option>
+                            <option value="bank_transfer" ${st.method==='bank_transfer'?'selected':''}>Bank Transfer</option>
+                            <option value="cash" ${st.method==='cash'?'selected':''}>Cash</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Min Amount (KES)</label>
+                        <input type="number" class="filter-control filter-control-sm" value="${st.minAmount}" placeholder="e.g. 10000" oninput="setFilter('deposits','minAmount',this.value,'renderDepositsRows')">
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Max Amount (KES)</label>
+                        <input type="number" class="filter-control filter-control-sm" value="${st.maxAmount}" placeholder="e.g. 50000" oninput="setFilter('deposits','maxAmount',this.value,'renderDepositsRows')">
+                    </div>
+                    <div style="margin-left:auto;">
+                        <button type="button" class="btn-secondary btn-sm" onclick="resetFilters('deposits')">↺ Reset Filters</button>
+                    </div>
+                </div>
+
+                <div class="filter-summary-bar" id="depositsSummary"></div>
+            </div>
+
             <div class="table-responsive">
                 <table>
                     <thead>
                         <tr>
-                            <th>Student / Room</th>
+                            <th>Student / Phone &amp; Room</th>
                             <th>Amount (KES)</th>
                             <th>Method &amp; Ref Code</th>
                             <th>Date</th>
@@ -1781,32 +2067,77 @@ function renderDeposits(el) {
                             ${canApprove ? '<th>Actions</th>' : ''}
                         </tr>
                     </thead>
-                    <tbody>
-                        ${rows.map(d => `
-                            <tr>
-                                <td><strong>${d.student_name}</strong><span class="cell-sub">${d.room_label || 'General Deposit'}</span></td>
-                                <td><strong>${fmtKES(d.amount)}</strong></td>
-                                <td><span class="badge badge-gray">${d.method.toUpperCase()}</span> <span class="mono" style="margin-left:4px;">${d.code}</span><span class="cell-sub">${d.notes || ''}</span></td>
-                                <td>${d.date}</td>
-                                <td>
-                                    <span class="badge ${d.status === 'approved' ? 'badge-success' : d.status === 'rejected' ? 'badge-danger' : 'badge-warning'}">
-                                        ${d.status.toUpperCase()}
-                                    </span>
-                                </td>
-                                ${canApprove ? `
-                                <td class="actions-cell">
-                                    ${d.status === 'pending' ? `
-                                        <button class="btn-success btn-sm" onclick="updateDepositStatus(${d.id}, 'approved')">✓ Approve</button>
-                                        <button class="btn-danger btn-sm" onclick="updateDepositStatus(${d.id}, 'rejected')">✕ Reject</button>
-                                    ` : `<span class="text-muted" style="font-size:12px;">Processed</span>`}
-                                </td>` : ''}
-                            </tr>
-                        `).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">No payment records yet.</td></tr>`}
-                    </tbody>
+                    <tbody id="depositsTbody"></tbody>
                 </table>
             </div>
         </div>
     `;
+    renderDepositsRows();
+}
+
+function renderDepositsRows() {
+    const canApprove = ['admin', 'finance'].includes(currentUser.role);
+    const st = getFilterState('deposits');
+    let baseRows = DB.deposits;
+    if (currentUser.role === 'student') {
+        baseRows = baseRows.filter(d => d.user_id === currentUser.id);
+    }
+
+    const rows = baseRows.filter(d => {
+        const phone = getUserPhone(d.user_id, d.student_name);
+        if (!matchesQuery(st.q, [d.student_name, phone, d.code, d.room_label, d.notes, d.method, d.date])) return false;
+        if (st.status !== 'all' && d.status !== st.status) return false;
+        if (st.method !== 'all' && d.method !== st.method) return false;
+        if (!matchesDateRange(d.date, st)) return false;
+        if (st.minAmount && Number(d.amount) < Number(st.minAmount)) return false;
+        if (st.maxAmount && Number(d.amount) > Number(st.maxAmount)) return false;
+        return true;
+    });
+
+    const totalFiltered = rows.reduce((s, d) => s + Number(d.amount), 0);
+    const approvedFiltered = rows.filter(d => d.status === 'approved').reduce((s, d) => s + Number(d.amount), 0);
+    const pendingFiltered = rows.filter(d => d.status === 'pending').reduce((s, d) => s + Number(d.amount), 0);
+
+    const summaryEl = document.getElementById('depositsSummary');
+    if (summaryEl) {
+        summaryEl.innerHTML = `
+            <div>Showing <strong>${rows.length}</strong> of ${baseRows.length} payment(s)</div>
+            <div class="summary-pills">
+                <span class="summary-pill blue">Total: ${fmtKES(totalFiltered)}</span>
+                <span class="summary-pill green">Approved: ${fmtKES(approvedFiltered)}</span>
+                <span class="summary-pill amber">Pending: ${fmtKES(pendingFiltered)}</span>
+            </div>
+        `;
+    }
+
+    const tbody = document.getElementById('depositsTbody');
+    if (!tbody) return;
+    tbody.innerHTML = rows.map(d => {
+        const phone = getUserPhone(d.user_id, d.student_name);
+        return `
+            <tr>
+                <td>
+                    <strong>${d.student_name}</strong>
+                    <span class="cell-sub">${phone ? phone + ' • ' : ''}${d.room_label || 'General Deposit'}</span>
+                </td>
+                <td><strong>${fmtKES(d.amount)}</strong></td>
+                <td><span class="badge badge-gray">${d.method.toUpperCase()}</span> <span class="mono" style="margin-left:4px;">${d.code}</span><span class="cell-sub">${d.notes || ''}</span></td>
+                <td class="mono">${d.date}</td>
+                <td>
+                    <span class="badge ${d.status === 'approved' ? 'badge-success' : d.status === 'rejected' ? 'badge-danger' : 'badge-warning'}">
+                        ${d.status.toUpperCase()}
+                    </span>
+                </td>
+                ${canApprove ? `
+                <td class="actions-cell">
+                    ${d.status === 'pending' ? `
+                        <button class="btn-success btn-sm" onclick="updateDepositStatus(${d.id}, 'approved')">✓ Approve</button>
+                        <button class="btn-danger btn-sm" onclick="updateDepositStatus(${d.id}, 'rejected')">✕ Reject</button>
+                    ` : `<span class="text-muted" style="font-size:12px;">Processed</span>`}
+                </td>` : ''}
+            </tr>
+        `;
+    }).join('') || `<tr><td colspan="${canApprove ? 6 : 5}" style="text-align:center;color:var(--muted);padding:28px;">No payments match your search or filter criteria.</td></tr>`;
 }
 
 function updateDepositStatus(id, status) {
@@ -1886,8 +2217,7 @@ function openDepositModal() {
 // 8. RESERVATIONS, ROOMS & PRICING
 // =========================================================================
 function renderReservations(el) {
-    let rows = DB.reservations;
-    if (currentUser.role === 'student') rows = rows.filter(r => r.user_id === currentUser.id);
+    const st = getFilterState('reservations');
     el.innerHTML = `
         <div class="page-header">
             <div>
@@ -1897,24 +2227,71 @@ function renderReservations(el) {
             <button class="btn-primary" onclick="openBookingModal()">+ New Room Booking</button>
         </div>
         <div class="table-card">
+            <div class="table-toolbar">
+                <div class="toolbar-row">
+                    <div class="filter-field search-wrap">
+                        <label class="filter-label">Search Student / Phone / Room</label>
+                        <div style="position:relative;">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" class="search-input" value="${st.q}" placeholder="Search name, phone, room, semester..." oninput="setFilter('reservations','q',this.value,'renderReservationsRows')">
+                        </div>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Status</label>
+                        <select class="filter-control" onchange="setFilter('reservations','status',this.value,'renderReservationsRows')">
+                            <option value="all" ${st.status==='all'?'selected':''}>All Statuses</option>
+                            <option value="completed" ${st.status==='completed'?'selected':''}>Completed</option>
+                            <option value="pending" ${st.status==='pending'?'selected':''}>Pending</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Tier</label>
+                        <select class="filter-control" onchange="setFilter('reservations','tier',this.value,'renderReservationsRows')">
+                            <option value="all" ${st.tier==='all'?'selected':''}>All Tiers</option>
+                            <option value="economy" ${st.tier==='economy'?'selected':''}>Economy</option>
+                            <option value="standard" ${st.tier==='standard'?'selected':''}>Standard</option>
+                            <option value="private" ${st.tier==='private'?'selected':''}>Private</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn-secondary btn-sm" onclick="resetFilters('reservations')">↺ Reset</button>
+                </div>
+            </div>
             <div class="table-responsive">
                 <table>
-                    <thead><tr><th>Student</th><th>Room</th><th>Tier</th><th>Semester</th><th>Status</th></tr></thead>
-                    <tbody>
-                        ${rows.map(r => `
-                            <tr>
-                                <td><strong>${r.student_name}</strong></td>
-                                <td>${r.room_label}</td>
-                                <td><span class="badge badge-info">${r.type.toUpperCase()}</span></td>
-                                <td>${r.semester} ${r.year}</td>
-                                <td><span class="badge ${r.status === 'completed' ? 'badge-success' : 'badge-warning'}">${r.status.toUpperCase()}</span></td>
-                            </tr>
-                        `).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">No reservations yet.</td></tr>`}
-                    </tbody>
+                    <thead><tr><th>Student &amp; Phone</th><th>Room</th><th>Tier</th><th>Semester</th><th>Status</th></tr></thead>
+                    <tbody id="reservationsTbody"></tbody>
                 </table>
             </div>
         </div>
     `;
+    renderReservationsRows();
+}
+
+function renderReservationsRows() {
+    const st = getFilterState('reservations');
+    let rows = DB.reservations;
+    if (currentUser.role === 'student') rows = rows.filter(r => r.user_id === currentUser.id);
+    rows = rows.filter(r => {
+        const phone = getUserPhone(r.user_id, r.student_name);
+        if (!matchesQuery(st.q, [r.student_name, phone, r.room_label, r.semester, r.year, r.type])) return false;
+        if (st.status !== 'all' && r.status !== st.status) return false;
+        if (st.tier !== 'all' && r.type !== st.tier) return false;
+        return true;
+    });
+    const tbody = document.getElementById('reservationsTbody');
+    if (!tbody) return;
+    tbody.innerHTML = rows.map(r => {
+        const phone = getUserPhone(r.user_id, r.student_name);
+        return `
+            <tr>
+                <td><strong>${r.student_name}</strong><span class="cell-sub">${phone}</span></td>
+                <td>${r.room_label}</td>
+                <td><span class="badge badge-info">${r.type.toUpperCase()}</span></td>
+                <td>${r.semester} ${r.year}</td>
+                <td><span class="badge ${r.status === 'completed' ? 'badge-success' : 'badge-warning'}">${r.status.toUpperCase()}</span></td>
+            </tr>
+        `;
+    }).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">No matching reservations found.</td></tr>`;
 }
 
 function openBookingModal() {
@@ -1978,6 +2355,7 @@ function openBookingModal() {
 }
 
 function renderPrices(el) {
+    const st = getFilterState('prices');
     el.innerHTML = `
         <div class="page-header">
             <div>
@@ -1986,27 +2364,46 @@ function renderPrices(el) {
             </div>
         </div>
         <div class="table-card">
+            <div class="table-toolbar">
+                <div class="toolbar-row">
+                    <div class="filter-field search-wrap">
+                        <label class="filter-label">Search Tier or Rate</label>
+                        <div style="position:relative;">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" class="search-input" value="${st.q}" placeholder="Search economy, standard, private, amount..." oninput="setFilter('prices','q',this.value,'renderPricesRows')">
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div class="table-responsive">
                 <table>
                     <thead><tr><th>Apartment Tier</th><th>Undergraduate Semester</th><th>Graduate / App Semester</th><th>Winter Session</th><th>Summer Session</th></tr></thead>
-                    <tbody>
-                        ${DB.prices.map(p => `
-                            <tr>
-                                <td><span class="badge badge-info">${p.apartment_type.toUpperCase()}</span></td>
-                                <td><strong>${fmtKES(p.ug_semester)}</strong></td>
-                                <td>${fmtKES(p.app_semester)}</td>
-                                <td>${fmtKES(p.winter)}</td>
-                                <td>${fmtKES(p.summer)}</td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
+                    <tbody id="pricesTbody"></tbody>
                 </table>
             </div>
         </div>
     `;
+    renderPricesRows();
+}
+
+function renderPricesRows() {
+    const st = getFilterState('prices');
+    const rows = DB.prices.filter(p => matchesQuery(st.q, [p.apartment_type, p.ug_semester, p.app_semester, p.winter, p.summer]));
+    const tbody = document.getElementById('pricesTbody');
+    if (!tbody) return;
+    tbody.innerHTML = rows.map(p => `
+        <tr>
+            <td><span class="badge badge-info">${p.apartment_type.toUpperCase()}</span></td>
+            <td><strong>${fmtKES(p.ug_semester)}</strong></td>
+            <td>${fmtKES(p.app_semester)}</td>
+            <td>${fmtKES(p.winter)}</td>
+            <td>${fmtKES(p.summer)}</td>
+        </tr>
+    `).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">No matching pricing tiers.</td></tr>`;
 }
 
 function renderRooms(el) {
+    const st = getFilterState('rooms');
     el.innerHTML = `
         <div class="page-header">
             <div>
@@ -2015,30 +2412,82 @@ function renderRooms(el) {
             </div>
         </div>
         <div class="table-card">
+            <div class="table-toolbar">
+                <div class="toolbar-row">
+                    <div class="filter-field search-wrap">
+                        <label class="filter-label">Search Room / Apartment</label>
+                        <div style="position:relative;">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" class="search-input" value="${st.q}" placeholder="Search room number, apartment, floor..." oninput="setFilter('rooms','q',this.value,'renderRoomsRows')">
+                        </div>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Availability</label>
+                        <select class="filter-control" onchange="setFilter('rooms','avail',this.value,'renderRoomsRows')">
+                            <option value="all" ${st.avail==='all'?'selected':''}>All Rooms</option>
+                            <option value="available" ${st.avail==='available'?'selected':''}>Available</option>
+                            <option value="occupied" ${st.avail==='occupied'?'selected':''}>Occupied</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Wing</label>
+                        <select class="filter-control" onchange="setFilter('rooms','gender',this.value,'renderRoomsRows')">
+                            <option value="all" ${st.gender==='all'?'selected':''}>All Wings</option>
+                            <option value="male" ${st.gender==='male'?'selected':''}>Male</option>
+                            <option value="female" ${st.gender==='female'?'selected':''}>Female</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Tier</label>
+                        <select class="filter-control" onchange="setFilter('rooms','tier',this.value,'renderRoomsRows')">
+                            <option value="all" ${st.tier==='all'?'selected':''}>All Tiers</option>
+                            <option value="economy" ${st.tier==='economy'?'selected':''}>Economy</option>
+                            <option value="standard" ${st.tier==='standard'?'selected':''}>Standard</option>
+                            <option value="private" ${st.tier==='private'?'selected':''}>Private</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn-secondary btn-sm" onclick="resetFilters('rooms')">↺ Reset</button>
+                </div>
+            </div>
             <div class="table-responsive">
                 <table>
                     <thead><tr><th>Room</th><th>Apartment &amp; Floor</th><th>Tier</th><th>Wing / Gender</th><th>Availability</th></tr></thead>
-                    <tbody>
-                        ${DB.rooms.map(r => `
-                            <tr>
-                                <td><strong>Room ${r.room_number}</strong></td>
-                                <td>Apt ${r.apartment} • Floor ${r.floor}</td>
-                                <td><span class="badge badge-gray">${r.type.toUpperCase()}</span></td>
-                                <td>${r.gender.toUpperCase()}</td>
-                                <td><span class="badge ${r.is_available ? 'badge-success' : 'badge-info'}">${r.is_available ? 'Available' : 'Occupied'}</span></td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
+                    <tbody id="roomsTbody"></tbody>
                 </table>
             </div>
         </div>
     `;
+    renderRoomsRows();
+}
+
+function renderRoomsRows() {
+    const st = getFilterState('rooms');
+    const rows = DB.rooms.filter(r => {
+        if (!matchesQuery(st.q, [r.room_number, r.apartment, 'floor ' + r.floor, r.type, r.gender])) return false;
+        if (st.avail === 'available' && !r.is_available) return false;
+        if (st.avail === 'occupied' && r.is_available) return false;
+        if (st.gender !== 'all' && r.gender !== st.gender) return false;
+        if (st.tier !== 'all' && r.type !== st.tier) return false;
+        return true;
+    });
+    const tbody = document.getElementById('roomsTbody');
+    if (!tbody) return;
+    tbody.innerHTML = rows.map(r => `
+        <tr>
+            <td><strong>Room ${r.room_number}</strong></td>
+            <td>Apt ${r.apartment} • Floor ${r.floor}</td>
+            <td><span class="badge badge-gray">${r.type.toUpperCase()}</span></td>
+            <td>${r.gender.toUpperCase()}</td>
+            <td><span class="badge ${r.is_available ? 'badge-success' : 'badge-info'}">${r.is_available ? 'Available' : 'Occupied'}</span></td>
+        </tr>
+    `).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">No matching rooms found.</td></tr>`;
 }
 
 // =========================================================================
 // 9. HR — STAFF, LEAVES & LEAVE-AWARE MAINTENANCE SCHEDULING
 // =========================================================================
 function renderWorkers(el) {
+    const st = getFilterState('workers');
     el.innerHTML = `
         <div class="page-header">
             <div>
@@ -2048,24 +2497,66 @@ function renderWorkers(el) {
             <button class="btn-primary" onclick="openWorkerModal()">+ Add Hostel Worker</button>
         </div>
         <div class="table-card">
+            <div class="table-toolbar">
+                <div class="toolbar-row">
+                    <div class="filter-field search-wrap">
+                        <label class="filter-label">Search Name / Phone / Staff ID</label>
+                        <div style="position:relative;">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" class="search-input" value="${st.q}" placeholder="Search worker name, phone, email, ID, block..." oninput="setFilter('workers','q',this.value,'renderWorkersRows')">
+                        </div>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Department</label>
+                        <select class="filter-control" onchange="setFilter('workers','dept',this.value,'renderWorkersRows')">
+                            <option value="all" ${st.dept==='all'?'selected':''}>All Departments</option>
+                            <option value="Maintenance" ${st.dept==='Maintenance'?'selected':''}>Maintenance</option>
+                            <option value="Housekeeping" ${st.dept==='Housekeeping'?'selected':''}>Housekeeping</option>
+                            <option value="Security" ${st.dept==='Security'?'selected':''}>Security</option>
+                            <option value="Warden" ${st.dept==='Warden'?'selected':''}>Warden</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Status</label>
+                        <select class="filter-control" onchange="setFilter('workers','status',this.value,'renderWorkersRows')">
+                            <option value="all" ${st.status==='all'?'selected':''}>All Statuses</option>
+                            <option value="active" ${st.status==='active'?'selected':''}>Active</option>
+                            <option value="on_leave" ${st.status==='on_leave'?'selected':''}>On Leave</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn-secondary btn-sm" onclick="resetFilters('workers')">↺ Reset</button>
+                </div>
+            </div>
             <div class="table-responsive">
                 <table>
                     <thead><tr><th>Staff Member</th><th>Staff ID</th><th>Department &amp; Role</th><th>Assigned Block</th><th>Status</th></tr></thead>
-                    <tbody>
-                        ${DB.workers.map(w => `
-                            <tr>
-                                <td><strong>${w.name}</strong><span class="cell-sub">${w.email} • ${w.phone}</span></td>
-                                <td class="mono">${w.staff_id}</td>
-                                <td><strong>${w.job_title}</strong><span class="cell-sub">${w.department}</span></td>
-                                <td>${w.assigned_block}</td>
-                                <td><span class="badge ${w.status === 'active' ? 'badge-success' : 'badge-warning'}">${w.status === 'active' ? '✅ Active' : '⚠️ On Leave'}</span></td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
+                    <tbody id="workersTbody"></tbody>
                 </table>
             </div>
         </div>
     `;
+    renderWorkersRows();
+}
+
+function renderWorkersRows() {
+    const st = getFilterState('workers');
+    const rows = DB.workers.filter(w => {
+        if (!matchesQuery(st.q, [w.name, w.phone, w.email, w.staff_id, w.department, w.job_title, w.assigned_block])) return false;
+        if (st.dept !== 'all' && w.department !== st.dept) return false;
+        if (st.status !== 'all' && w.status !== st.status) return false;
+        return true;
+    });
+    const tbody = document.getElementById('workersTbody');
+    if (!tbody) return;
+    tbody.innerHTML = rows.map(w => `
+        <tr>
+            <td><strong>${w.name}</strong><span class="cell-sub">${w.email} • ${w.phone}</span></td>
+            <td class="mono">${w.staff_id}</td>
+            <td><strong>${w.job_title}</strong><span class="cell-sub">${w.department}</span></td>
+            <td>${w.assigned_block}</td>
+            <td><span class="badge ${w.status === 'active' ? 'badge-success' : 'badge-warning'}">${w.status === 'active' ? '✅ Active' : '⚠️ On Leave'}</span></td>
+        </tr>
+    `).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">No matching workers found.</td></tr>`;
 }
 
 function openWorkerModal() {
@@ -2112,8 +2603,7 @@ function openWorkerModal() {
 
 function renderLeaves(el) {
     const isHR = ['admin', 'hr'].includes(currentUser.role);
-    let rows = DB.leaves;
-    if (currentUser.role === 'worker') rows = rows.filter(l => l.user_id === currentUser.id);
+    const st = getFilterState('leaves');
 
     el.innerHTML = `
         <div class="page-header">
@@ -2124,31 +2614,87 @@ function renderLeaves(el) {
             <button class="btn-primary" onclick="openLeaveModal()">+ Apply for Leave</button>
         </div>
         <div class="table-card">
+            <div class="table-toolbar">
+                <div class="toolbar-row">
+                    <div class="filter-field search-wrap">
+                        <label class="filter-label">Search Worker / Phone / Reason</label>
+                        <div style="position:relative;">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" class="search-input" value="${st.q}" placeholder="Search worker name, phone, department, reason..." oninput="setFilter('leaves','q',this.value,'renderLeavesRows')">
+                        </div>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Status</label>
+                        <select class="filter-control" onchange="setFilter('leaves','status',this.value,'renderLeavesRows')">
+                            <option value="all" ${st.status==='all'?'selected':''}>All Statuses</option>
+                            <option value="pending" ${st.status==='pending'?'selected':''}>Pending</option>
+                            <option value="approved" ${st.status==='approved'?'selected':''}>Approved</option>
+                            <option value="rejected" ${st.status==='rejected'?'selected':''}>Rejected</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Leave Type</label>
+                        <select class="filter-control" onchange="setFilter('leaves','type',this.value,'renderLeavesRows')">
+                            <option value="all" ${st.type==='all'?'selected':''}>All Types</option>
+                            <option value="annual" ${st.type==='annual'?'selected':''}>Annual</option>
+                            <option value="sick" ${st.type==='sick'?'selected':''}>Sick</option>
+                            <option value="compassionate" ${st.type==='compassionate'?'selected':''}>Compassionate</option>
+                            <option value="emergency" ${st.type==='emergency'?'selected':''}>Emergency</option>
+                            <option value="unpaid" ${st.type==='unpaid'?'selected':''}>Unpaid</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">From Date</label>
+                        <input id="filterDateFrom" type="date" class="filter-control" value="${st.dateFrom}" onchange="setFilter('leaves','dateFrom',this.value,'renderLeavesRows')">
+                    </div>
+                    <button type="button" class="btn-secondary btn-sm" onclick="resetFilters('leaves')">↺ Reset</button>
+                </div>
+            </div>
             <div class="table-responsive">
                 <table>
-                    <thead><tr><th>Staff Member</th><th>Leave Type</th><th>Period</th><th>Reason</th><th>Status</th>${isHR ? '<th>HR Action</th>' : ''}</tr></thead>
-                    <tbody>
-                        ${rows.map(l => `
-                            <tr>
-                                <td><strong>${l.worker_name}</strong><span class="cell-sub">${l.job_title} • ${l.department}</span></td>
-                                <td><span class="badge badge-info">${l.leave_type.toUpperCase()}</span></td>
-                                <td><strong>${l.start_date}</strong> → <strong>${l.end_date}</strong></td>
-                                <td>${l.reason}</td>
-                                <td><span class="badge ${l.status === 'approved' ? 'badge-success' : l.status === 'rejected' ? 'badge-danger' : 'badge-warning'}">${l.status.toUpperCase()}</span></td>
-                                ${isHR ? `
-                                <td class="actions-cell">
-                                    ${l.status === 'pending' ? `
-                                        <button class="btn-success btn-sm" onclick="decideLeave(${l.id}, 'approved')">✓ Approve</button>
-                                        <button class="btn-danger btn-sm" onclick="decideLeave(${l.id}, 'rejected')">✕ Reject</button>
-                                    ` : `<span class="text-muted" style="font-size:12px;">${l.reviewer || 'Reviewed'}</span>`}
-                                </td>` : ''}
-                            </tr>
-                        `).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">No leave requests found.</td></tr>`}
-                    </tbody>
+                    <thead><tr><th>Staff Member &amp; Phone</th><th>Leave Type</th><th>Period</th><th>Reason</th><th>Status</th>${isHR ? '<th>HR Action</th>' : ''}</tr></thead>
+                    <tbody id="leavesTbody"></tbody>
                 </table>
             </div>
         </div>
     `;
+    renderLeavesRows();
+}
+
+function renderLeavesRows() {
+    const isHR = ['admin', 'hr'].includes(currentUser.role);
+    const st = getFilterState('leaves');
+    let rows = DB.leaves;
+    if (currentUser.role === 'worker') rows = rows.filter(l => l.user_id === currentUser.id);
+    rows = rows.filter(l => {
+        const phone = getUserPhone(l.user_id, l.worker_name);
+        if (!matchesQuery(st.q, [l.worker_name, phone, l.job_title, l.department, l.reason, l.leave_type])) return false;
+        if (st.status !== 'all' && l.status !== st.status) return false;
+        if (st.type !== 'all' && l.leave_type !== st.type) return false;
+        if (st.dateFrom && l.end_date < st.dateFrom) return false;
+        return true;
+    });
+    const tbody = document.getElementById('leavesTbody');
+    if (!tbody) return;
+    tbody.innerHTML = rows.map(l => {
+        const phone = getUserPhone(l.user_id, l.worker_name);
+        return `
+            <tr>
+                <td><strong>${l.worker_name}</strong><span class="cell-sub">${phone ? phone + ' • ' : ''}${l.job_title}</span></td>
+                <td><span class="badge badge-info">${l.leave_type.toUpperCase()}</span></td>
+                <td><strong>${l.start_date}</strong> → <strong>${l.end_date}</strong></td>
+                <td>${l.reason}</td>
+                <td><span class="badge ${l.status === 'approved' ? 'badge-success' : l.status === 'rejected' ? 'badge-danger' : 'badge-warning'}">${l.status.toUpperCase()}</span></td>
+                ${isHR ? `
+                <td class="actions-cell">
+                    ${l.status === 'pending' ? `
+                        <button class="btn-success btn-sm" onclick="decideLeave(${l.id}, 'approved')">✓ Approve</button>
+                        <button class="btn-danger btn-sm" onclick="decideLeave(${l.id}, 'rejected')">✕ Reject</button>
+                    ` : `<span class="text-muted" style="font-size:12px;">${l.reviewer || 'Reviewed'}</span>`}
+                </td>` : ''}
+            </tr>
+        `;
+    }).join('') || `<tr><td colspan="${isHR ? 6 : 5}" style="text-align:center;color:var(--muted);padding:28px;">No matching leave requests found.</td></tr>`;
 }
 
 function decideLeave(id, status) {
@@ -2215,9 +2761,7 @@ function openLeaveModal() {
 }
 
 function renderMaintenances(el) {
-    let rows = DB.maintenances;
-    if (currentUser.role === 'worker') rows = rows.filter(m => m.assigned_to === currentUser.id || !m.assigned_to);
-    if (currentUser.role === 'student') rows = rows.filter(m => m.student_name === currentUser.name);
+    const st = getFilterState('maintenances');
 
     el.innerHTML = `
         <div class="page-header">
@@ -2228,39 +2772,90 @@ function renderMaintenances(el) {
             <button class="btn-primary" onclick="openMaintenanceModal()">+ New Work Order</button>
         </div>
         <div class="table-card">
+            <div class="table-toolbar">
+                <div class="toolbar-row">
+                    <div class="filter-field search-wrap">
+                        <label class="filter-label">Search Student / Phone / Worker / Issue</label>
+                        <div style="position:relative;">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" class="search-input" value="${st.q}" placeholder="Search name, phone, room, issue, assigned worker..." oninput="setFilter('maintenances','q',this.value,'renderMaintenancesRows')">
+                        </div>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Status</label>
+                        <select class="filter-control" onchange="setFilter('maintenances','status',this.value,'renderMaintenancesRows')">
+                            <option value="all" ${st.status==='all'?'selected':''}>All Statuses</option>
+                            <option value="pending" ${st.status==='pending'?'selected':''}>Pending</option>
+                            <option value="in_progress" ${st.status==='in_progress'?'selected':''}>In Progress</option>
+                            <option value="completed" ${st.status==='completed'?'selected':''}>Completed</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Priority</label>
+                        <select class="filter-control" onchange="setFilter('maintenances','priority',this.value,'renderMaintenancesRows')">
+                            <option value="all" ${st.priority==='all'?'selected':''}>All Priorities</option>
+                            <option value="urgent" ${st.priority==='urgent'?'selected':''}>Urgent</option>
+                            <option value="high" ${st.priority==='high'?'selected':''}>High</option>
+                            <option value="medium" ${st.priority==='medium'?'selected':''}>Medium</option>
+                            <option value="low" ${st.priority==='low'?'selected':''}>Low</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn-secondary btn-sm" onclick="resetFilters('maintenances')">↺ Reset</button>
+                </div>
+            </div>
             <div class="table-responsive">
                 <table>
-                    <thead><tr><th>Student / Room</th><th>Issue &amp; Priority</th><th>Scheduled / Due</th><th>Assigned Worker</th><th>Status</th><th>Actions</th></tr></thead>
-                    <tbody>
-                        ${rows.map(m => {
-                            const worker = DB.workers.find(w => w.user_id === m.assigned_to);
-                            const prioColor = { urgent: 'badge-danger', high: 'badge-warning', medium: 'badge-info', low: 'badge-gray' }[m.priority] || 'badge-gray';
-                            return `
-                                <tr>
-                                    <td><strong>${m.student_name}</strong><span class="cell-sub">${m.room_label}</span></td>
-                                    <td>
-                                        <span class="badge badge-gray">${m.type}</span>
-                                        <span class="badge ${prioColor}" style="margin-left:4px;">${m.priority === 'urgent' ? '🚨 Urgent' : m.priority.toUpperCase()}</span>
-                                        <span class="cell-sub">${m.description}</span>
-                                    </td>
-                                    <td><span class="mono">${m.scheduled_date || 'Flexible'}</span><span class="cell-sub">Due: ${m.due_date || 'N/A'}</span></td>
-                                    <td>
-                                        ${worker ? `<span class="badge ${worker.status === 'on_leave' ? 'badge-warning' : 'badge-info'}">${worker.name}</span><span class="cell-sub">${worker.status === 'on_leave' ? '⚠️ Currently On Leave' : '✅ Available'}</span>` : '<span class="text-muted">Unassigned</span>'}
-                                    </td>
-                                    <td><span class="badge ${m.status === 'completed' ? 'badge-success' : m.status === 'in_progress' ? 'badge-info' : 'badge-warning'}">${m.status.replace('_',' ').toUpperCase()}</span></td>
-                                    <td class="actions-cell">
-                                        ${currentUser.role !== 'student' && m.status === 'pending' ? `<button class="btn-primary btn-sm" onclick="startWork(${m.id})">▶ Start</button>` : ''}
-                                        ${currentUser.role !== 'student' && m.status !== 'completed' ? `<button class="btn-success btn-sm" onclick="resolveWork(${m.id})">✓ Resolve</button>` : ''}
-                                        ${m.status === 'completed' ? `<span class="text-muted" style="font-size:11.5px;">${m.resolution_notes || 'Resolved'}</span>` : ''}
-                                    </td>
-                                </tr>
-                            `;
-                        }).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">No maintenance tickets.</td></tr>`}
-                    </tbody>
+                    <thead><tr><th>Student / Phone &amp; Room</th><th>Issue &amp; Priority</th><th>Scheduled / Due</th><th>Assigned Worker</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody id="maintenancesTbody"></tbody>
                 </table>
             </div>
         </div>
     `;
+    renderMaintenancesRows();
+}
+
+function renderMaintenancesRows() {
+    const st = getFilterState('maintenances');
+    let rows = DB.maintenances;
+    if (currentUser.role === 'worker') rows = rows.filter(m => m.assigned_to === currentUser.id || !m.assigned_to);
+    if (currentUser.role === 'student') rows = rows.filter(m => m.student_name === currentUser.name);
+
+    rows = rows.filter(m => {
+        const stuPhone = getUserPhone(null, m.student_name);
+        const worker = DB.workers.find(w => w.user_id === m.assigned_to);
+        if (!matchesQuery(st.q, [m.student_name, stuPhone, m.room_label, m.type, m.description, worker ? worker.name : '', worker ? worker.phone : ''])) return false;
+        if (st.status !== 'all' && m.status !== st.status) return false;
+        if (st.priority !== 'all' && m.priority !== st.priority) return false;
+        return true;
+    });
+
+    const tbody = document.getElementById('maintenancesTbody');
+    if (!tbody) return;
+    tbody.innerHTML = rows.map(m => {
+        const stuPhone = getUserPhone(null, m.student_name);
+        const worker = DB.workers.find(w => w.user_id === m.assigned_to);
+        const prioColor = { urgent: 'badge-danger', high: 'badge-warning', medium: 'badge-info', low: 'badge-gray' }[m.priority] || 'badge-gray';
+        return `
+            <tr>
+                <td><strong>${m.student_name}</strong><span class="cell-sub">${stuPhone ? stuPhone + ' • ' : ''}${m.room_label}</span></td>
+                <td>
+                    <span class="badge badge-gray">${m.type}</span>
+                    <span class="badge ${prioColor}" style="margin-left:4px;">${m.priority === 'urgent' ? '🚨 Urgent' : m.priority.toUpperCase()}</span>
+                    <span class="cell-sub">${m.description}</span>
+                </td>
+                <td><span class="mono">${m.scheduled_date || 'Flexible'}</span><span class="cell-sub">Due: ${m.due_date || 'N/A'}</span></td>
+                <td>
+                    ${worker ? `<span class="badge ${worker.status === 'on_leave' ? 'badge-warning' : 'badge-info'}">${worker.name}</span><span class="cell-sub">${worker.status === 'on_leave' ? '⚠️ Currently On Leave' : '✅ Available'}</span>` : '<span class="text-muted">Unassigned</span>'}
+                </td>
+                <td><span class="badge ${m.status === 'completed' ? 'badge-success' : m.status === 'in_progress' ? 'badge-info' : 'badge-warning'}">${m.status.replace('_',' ').toUpperCase()}</span></td>
+                <td class="actions-cell">
+                    ${currentUser.role !== 'student' && m.status === 'pending' ? `<button class="btn-primary btn-sm" onclick="startWork(${m.id})">▶ Start</button>` : ''}
+                    ${currentUser.role !== 'student' && m.status !== 'completed' ? `<button class="btn-success btn-sm" onclick="resolveWork(${m.id})">✓ Resolve</button>` : ''}
+                    ${m.status === 'completed' ? `<span class="text-muted" style="font-size:11.5px;">${m.resolution_notes || 'Resolved'}</span>` : ''}
+                </td>
+            </tr>
+        `;
+    }).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">No matching maintenance tickets found.</td></tr>`;
 }
 
 function startWork(id) {
@@ -2354,8 +2949,7 @@ function openMaintenanceModal() {
 // =========================================================================
 function renderInventories(el) {
     const canCreate = currentUser.role !== 'student';
-    let rows = DB.inventories;
-    if (currentUser.role === 'student') rows = rows.filter(i => i.student_id === currentUser.id);
+    const st = getFilterState('inventories');
 
     el.innerHTML = `
         <div class="page-header">
@@ -2366,29 +2960,81 @@ function renderInventories(el) {
             ${canCreate ? `<button class="btn-primary" onclick="openInventoryModal()">+ New Inspection Checklist</button>` : ''}
         </div>
         <div class="table-card">
+            <div class="table-toolbar">
+                <div class="toolbar-row">
+                    <div class="filter-field search-wrap">
+                        <label class="filter-label">Search Room / Student / Phone</label>
+                        <div style="position:relative;">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" class="search-input" value="${st.q}" placeholder="Search room, student name, phone, remarks..." oninput="setFilter('inventories','q',this.value,'renderInventoriesRows')">
+                        </div>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Inspection Type</label>
+                        <select class="filter-control" onchange="setFilter('inventories','type',this.value,'renderInventoriesRows')">
+                            <option value="all" ${st.type==='all'?'selected':''}>All Types</option>
+                            <option value="check_in" ${st.type==='check_in'?'selected':''}>Check-In</option>
+                            <option value="check_out" ${st.type==='check_out'?'selected':''}>Check-Out</option>
+                            <option value="routine" ${st.type==='routine'?'selected':''}>Routine Audit</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Status</label>
+                        <select class="filter-control" onchange="setFilter('inventories','status',this.value,'renderInventoriesRows')">
+                            <option value="all" ${st.status==='all'?'selected':''}>All Statuses</option>
+                            <option value="passed" ${st.status==='passed'?'selected':''}>Passed</option>
+                            <option value="action_required" ${st.status==='action_required'?'selected':''}>Action Required</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">From Date</label>
+                        <input id="filterDateFrom" type="date" class="filter-control" value="${st.dateFrom}" onchange="setFilter('inventories','dateFrom',this.value,'renderInventoriesRows')">
+                    </div>
+                    <button type="button" class="btn-secondary btn-sm" onclick="resetFilters('inventories')">↺ Reset</button>
+                </div>
+            </div>
             <div class="table-responsive">
                 <table>
-                    <thead><tr><th>Room &amp; Student</th><th>Type</th><th>Asset Conditions</th><th>Keys</th><th>Damage Fine</th><th>Status</th></tr></thead>
-                    <tbody>
-                        ${rows.map(i => `
-                            <tr>
-                                <td><strong>${i.room_label}</strong><span class="cell-sub">${i.student_name} • ${i.date}</span></td>
-                                <td><span class="badge ${i.inspection_type === 'check_in' ? 'badge-info' : 'badge-warning'}">${i.inspection_type.replace('_',' ').toUpperCase()}</span></td>
-                                <td style="font-size:12px;">
-                                    Mattress: <b>${i.mattress}</b> • Desk: <b>${i.desk}</b> • Chair: <b>${i.chair}</b><br>
-                                    Wardrobe: <b>${i.wardrobe}</b> • Electrical: <b>${i.electrical}</b>
-                                    <span class="cell-sub">${i.remarks || ''}</span>
-                                </td>
-                                <td>${i.keys_issued ? '🔑 Yes' : '❌ No'}</td>
-                                <td><strong class="${i.damage_fee > 0 ? 'text-danger' : 'text-muted'}">${fmtKES(i.damage_fee)}</strong></td>
-                                <td><span class="badge ${i.status === 'passed' ? 'badge-success' : 'badge-danger'}">${i.status.replace('_',' ').toUpperCase()}</span></td>
-                            </tr>
-                        `).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">No inspection checklists recorded yet.</td></tr>`}
-                    </tbody>
+                    <thead><tr><th>Room, Student &amp; Phone</th><th>Type</th><th>Asset Conditions</th><th>Keys</th><th>Damage Fine</th><th>Status</th></tr></thead>
+                    <tbody id="inventoriesTbody"></tbody>
                 </table>
             </div>
         </div>
     `;
+    renderInventoriesRows();
+}
+
+function renderInventoriesRows() {
+    const st = getFilterState('inventories');
+    let rows = DB.inventories;
+    if (currentUser.role === 'student') rows = rows.filter(i => i.student_id === currentUser.id);
+    rows = rows.filter(i => {
+        const phone = getUserPhone(i.student_id, i.student_name);
+        if (!matchesQuery(st.q, [i.room_label, i.student_name, phone, i.remarks, i.date])) return false;
+        if (st.type !== 'all' && i.inspection_type !== st.type) return false;
+        if (st.status !== 'all' && i.status !== st.status) return false;
+        if (!matchesDateRange(i.date, st)) return false;
+        return true;
+    });
+    const tbody = document.getElementById('inventoriesTbody');
+    if (!tbody) return;
+    tbody.innerHTML = rows.map(i => {
+        const phone = getUserPhone(i.student_id, i.student_name);
+        return `
+            <tr>
+                <td><strong>${i.room_label}</strong><span class="cell-sub">${i.student_name}${phone ? ' • ' + phone : ''} • ${i.date}</span></td>
+                <td><span class="badge ${i.inspection_type === 'check_in' ? 'badge-info' : 'badge-warning'}">${i.inspection_type.replace('_',' ').toUpperCase()}</span></td>
+                <td style="font-size:12px;">
+                    Mattress: <b>${i.mattress}</b> • Desk: <b>${i.desk}</b> • Chair: <b>${i.chair}</b><br>
+                    Wardrobe: <b>${i.wardrobe}</b> • Electrical: <b>${i.electrical}</b>
+                    <span class="cell-sub">${i.remarks || ''}</span>
+                </td>
+                <td>${i.keys_issued ? '🔑 Yes' : '❌ No'}</td>
+                <td><strong class="${i.damage_fee > 0 ? 'text-danger' : 'text-muted'}">${fmtKES(i.damage_fee)}</strong></td>
+                <td><span class="badge ${i.status === 'passed' ? 'badge-success' : 'badge-danger'}">${i.status.replace('_',' ').toUpperCase()}</span></td>
+            </tr>
+        `;
+    }).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">No matching inventory checklists found.</td></tr>`;
 }
 
 function openInventoryModal() {
@@ -2450,6 +3096,7 @@ function openInventoryModal() {
 // 11. SECURITY — VISITOR LOG BOOK & CURFEW MANAGEMENT
 // =========================================================================
 function renderVisitors(el) {
+    const st = getFilterState('visitors');
     el.innerHTML = `
         <div class="page-header">
             <div>
@@ -2459,27 +3106,68 @@ function renderVisitors(el) {
             <button class="btn-primary" onclick="openVisitorModal()">+ Log New Visitor</button>
         </div>
         <div class="table-card">
+            <div class="table-toolbar">
+                <div class="toolbar-row">
+                    <div class="filter-field search-wrap">
+                        <label class="filter-label">Search Visitor / Phone / ID / Student</label>
+                        <div style="position:relative;">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" class="search-input" value="${st.q}" placeholder="Search visitor name, phone, National ID, student, room..." oninput="setFilter('visitors','q',this.value,'renderVisitorsRows')">
+                        </div>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Status</label>
+                        <select class="filter-control" onchange="setFilter('visitors','status',this.value,'renderVisitorsRows')">
+                            <option value="all" ${st.status==='all'?'selected':''}>All Visitors</option>
+                            <option value="in_building" ${st.status==='in_building'?'selected':''}>In Hostel</option>
+                            <option value="checked_out" ${st.status==='checked_out'?'selected':''}>Checked Out</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">From Date</label>
+                        <input id="filterDateFrom" type="date" class="filter-control" value="${st.dateFrom}" onchange="setFilter('visitors','dateFrom',this.value,'renderVisitorsRows')">
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">To Date</label>
+                        <input id="filterDateTo" type="date" class="filter-control" value="${st.dateTo}" onchange="setFilter('visitors','dateTo',this.value,'renderVisitorsRows')">
+                    </div>
+                    <button type="button" class="btn-secondary btn-sm" onclick="resetFilters('visitors')">↺ Reset</button>
+                </div>
+            </div>
             <div class="table-responsive">
                 <table>
-                    <thead><tr><th>Visitor</th><th>Visiting Resident</th><th>Purpose</th><th>Time In / Out</th><th>Status</th><th>Action</th></tr></thead>
-                    <tbody>
-                        ${DB.visitors.map(v => `
-                            <tr>
-                                <td><strong>${v.visitor_name}</strong><span class="cell-sub">${v.phone} • ID: ${v.id_number}</span></td>
-                                <td><strong>${v.student_name}</strong><span class="cell-sub">Room ${v.room}</span></td>
-                                <td><span class="badge badge-info">${v.purpose}</span></td>
-                                <td class="mono">In: ${v.check_in}<span class="cell-sub">${v.check_out ? 'Out: ' + v.check_out : 'Still inside premises'}</span></td>
-                                <td><span class="badge ${v.status === 'in_building' ? 'badge-success' : 'badge-gray'}">${v.status === 'in_building' ? 'In Hostel' : 'Checked Out'}</span></td>
-                                <td>
-                                    ${v.status === 'in_building' ? `<button class="btn-warning btn-sm" onclick="signOutVisitor(${v.id})">↪ Sign Out</button>` : `<span class="text-muted" style="font-size:12px;">Signed out</span>`}
-                                </td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
+                    <thead><tr><th>Visitor &amp; Phone</th><th>Visiting Resident</th><th>Purpose</th><th>Time In / Out</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody id="visitorsTbody"></tbody>
                 </table>
             </div>
         </div>
     `;
+    renderVisitorsRows();
+}
+
+function renderVisitorsRows() {
+    const st = getFilterState('visitors');
+    const rows = DB.visitors.filter(v => {
+        const stuPhone = getUserPhone(null, v.student_name);
+        if (!matchesQuery(st.q, [v.visitor_name, v.phone, v.id_number, v.student_name, stuPhone, v.room, v.purpose])) return false;
+        if (st.status !== 'all' && v.status !== st.status) return false;
+        if (!matchesDateRange(v.check_in, st)) return false;
+        return true;
+    });
+    const tbody = document.getElementById('visitorsTbody');
+    if (!tbody) return;
+    tbody.innerHTML = rows.map(v => `
+        <tr>
+            <td><strong>${v.visitor_name}</strong><span class="cell-sub">${v.phone} • ID: ${v.id_number}</span></td>
+            <td><strong>${v.student_name}</strong><span class="cell-sub">Room ${v.room}</span></td>
+            <td><span class="badge badge-info">${v.purpose}</span></td>
+            <td class="mono">In: ${v.check_in}<span class="cell-sub">${v.check_out ? 'Out: ' + v.check_out : 'Still inside premises'}</span></td>
+            <td><span class="badge ${v.status === 'in_building' ? 'badge-success' : 'badge-gray'}">${v.status === 'in_building' ? 'In Hostel' : 'Checked Out'}</span></td>
+            <td>
+                ${v.status === 'in_building' ? `<button class="btn-warning btn-sm" onclick="signOutVisitor(${v.id})">↪ Sign Out</button>` : `<span class="text-muted" style="font-size:12px;">Signed out</span>`}
+            </td>
+        </tr>
+    `).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">No matching visitors found.</td></tr>`;
 }
 
 function signOutVisitor(id) {
@@ -2538,6 +3226,7 @@ function openVisitorModal() {
 }
 
 function renderCurfews(el) {
+    const st = getFilterState('curfews');
     el.innerHTML = `
         <div class="page-header">
             <div>
@@ -2547,24 +3236,63 @@ function renderCurfews(el) {
             <button class="btn-primary" onclick="openCurfewModal()">+ Record Curfew Infraction</button>
         </div>
         <div class="table-card">
+            <div class="table-toolbar">
+                <div class="toolbar-row">
+                    <div class="filter-field search-wrap">
+                        <label class="filter-label">Search Student / Phone / Reason</label>
+                        <div style="position:relative;">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" class="search-input" value="${st.q}" placeholder="Search student name, phone, reason..." oninput="setFilter('curfews','q',this.value,'renderCurfewsRows')">
+                        </div>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Disciplinary Action</label>
+                        <select class="filter-control" onchange="setFilter('curfews','action',this.value,'renderCurfewsRows')">
+                            <option value="all" ${st.action==='all'?'selected':''}>All Actions</option>
+                            <option value="Warning" ${st.action==='Warning'?'selected':''}>Warning</option>
+                            <option value="Fine" ${st.action==='Fine'?'selected':''}>Fine</option>
+                            <option value="Dean Referral" ${st.action==='Dean Referral'?'selected':''}>Dean Referral</option>
+                            <option value="Excused" ${st.action==='Excused'?'selected':''}>Excused</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">From Date</label>
+                        <input id="filterDateFrom" type="date" class="filter-control" value="${st.dateFrom}" onchange="setFilter('curfews','dateFrom',this.value,'renderCurfewsRows')">
+                    </div>
+                    <button type="button" class="btn-secondary btn-sm" onclick="resetFilters('curfews')">↺ Reset</button>
+                </div>
+            </div>
             <div class="table-responsive">
                 <table>
-                    <thead><tr><th>Resident Student</th><th>Entry Time</th><th>Late By</th><th>Reason</th><th>Disciplinary Action</th></tr></thead>
-                    <tbody>
-                        ${DB.curfews.map(c => `
-                            <tr>
-                                <td><strong>${c.student_name}</strong><span class="cell-sub">${c.phone}</span></td>
-                                <td class="mono">${c.entry_time}</td>
-                                <td><span class="badge ${c.minutes_late > 30 ? 'badge-danger' : 'badge-warning'}">${c.minutes_late} mins late</span></td>
-                                <td>${c.reason}</td>
-                                <td><span class="badge ${c.action === 'Excused' ? 'badge-success' : 'badge-warning'}">${c.action}</span></td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
+                    <thead><tr><th>Resident Student &amp; Phone</th><th>Entry Time</th><th>Late By</th><th>Reason</th><th>Disciplinary Action</th></tr></thead>
+                    <tbody id="curfewsTbody"></tbody>
                 </table>
             </div>
         </div>
     `;
+    renderCurfewsRows();
+}
+
+function renderCurfewsRows() {
+    const st = getFilterState('curfews');
+    const rows = DB.curfews.filter(c => {
+        const phone = c.phone || getUserPhone(null, c.student_name);
+        if (!matchesQuery(st.q, [c.student_name, phone, c.reason, c.action, c.entry_time])) return false;
+        if (st.action !== 'all' && c.action !== st.action) return false;
+        if (!matchesDateRange(c.entry_time, st)) return false;
+        return true;
+    });
+    const tbody = document.getElementById('curfewsTbody');
+    if (!tbody) return;
+    tbody.innerHTML = rows.map(c => `
+        <tr>
+            <td><strong>${c.student_name}</strong><span class="cell-sub">${c.phone || getUserPhone(null, c.student_name)}</span></td>
+            <td class="mono">${c.entry_time}</td>
+            <td><span class="badge ${c.minutes_late > 30 ? 'badge-danger' : 'badge-warning'}">${c.minutes_late} mins late</span></td>
+            <td>${c.reason}</td>
+            <td><span class="badge ${c.action === 'Excused' ? 'badge-success' : 'badge-warning'}">${c.action}</span></td>
+        </tr>
+    `).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">No matching curfew logs found.</td></tr>`;
 }
 
 function openCurfewModal() {
@@ -2607,6 +3335,7 @@ function openCurfewModal() {
 // 12. SUPER ADMIN — VISIT & LOGIN AUDIT LOGS + USERS
 // =========================================================================
 function renderLoginLogs(el) {
+    const st = getFilterState('login_logs');
     el.innerHTML = `
         <div class="page-header">
             <div>
@@ -2615,28 +3344,78 @@ function renderLoginLogs(el) {
             </div>
         </div>
         <div class="table-card">
+            <div class="table-toolbar">
+                <div class="toolbar-row">
+                    <div class="filter-field search-wrap">
+                        <label class="filter-label">Search Name / Email / Phone / IP</label>
+                        <div style="position:relative;">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" class="search-input" value="${st.q}" placeholder="Search user name, email, phone, IP address, device..." oninput="setFilter('login_logs','q',this.value,'renderLoginLogsRows')">
+                        </div>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Role</label>
+                        <select class="filter-control" onchange="setFilter('login_logs','role',this.value,'renderLoginLogsRows')">
+                            <option value="all" ${st.role==='all'?'selected':''}>All Roles</option>
+                            <option value="admin" ${st.role==='admin'?'selected':''}>Super Admin</option>
+                            <option value="finance" ${st.role==='finance'?'selected':''}>Finance</option>
+                            <option value="hr" ${st.role==='hr'?'selected':''}>HR</option>
+                            <option value="worker" ${st.role==='worker'?'selected':''}>Worker</option>
+                            <option value="student" ${st.role==='student'?'selected':''}>Student</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Result</label>
+                        <select class="filter-control" onchange="setFilter('login_logs','status',this.value,'renderLoginLogsRows')">
+                            <option value="all" ${st.status==='all'?'selected':''}>All Results</option>
+                            <option value="successful" ${st.status==='successful'?'selected':''}>Successful</option>
+                            <option value="failed" ${st.status==='failed'?'selected':''}>Failed</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">From Date</label>
+                        <input id="filterDateFrom" type="date" class="filter-control" value="${st.dateFrom}" onchange="setFilter('login_logs','dateFrom',this.value,'renderLoginLogsRows')">
+                    </div>
+                    <button type="button" class="btn-secondary btn-sm" onclick="resetFilters('login_logs')">↺ Reset</button>
+                </div>
+            </div>
             <div class="table-responsive">
                 <table>
                     <thead><tr><th>User Account</th><th>Role</th><th>IP Address</th><th>Device / Browser</th><th>Access Result</th><th>Timestamp</th></tr></thead>
-                    <tbody>
-                        ${DB.loginLogs.map(log => `
-                            <tr>
-                                <td><strong>${log.name}</strong><span class="cell-sub">${log.email}</span></td>
-                                <td><span class="badge badge-info">${getRoleLabel(log.role)}</span></td>
-                                <td><span class="badge badge-gray mono">${log.ip}</span></td>
-                                <td style="font-size:12px;color:var(--muted);">${log.agent}</td>
-                                <td><span class="badge ${log.status === 'successful' ? 'badge-success' : 'badge-danger'}">${log.status === 'successful' ? '✓ Successful' : '✕ Failed'}</span></td>
-                                <td class="mono">${log.time}</td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
+                    <tbody id="loginLogsTbody"></tbody>
                 </table>
             </div>
         </div>
     `;
+    renderLoginLogsRows();
+}
+
+function renderLoginLogsRows() {
+    const st = getFilterState('login_logs');
+    const rows = DB.loginLogs.filter(log => {
+        const phone = getUserPhone(null, log.name);
+        if (!matchesQuery(st.q, [log.name, log.email, phone, log.ip, log.agent, log.role])) return false;
+        if (st.role !== 'all' && log.role !== st.role) return false;
+        if (st.status !== 'all' && log.status !== st.status) return false;
+        if (!matchesDateRange(log.time, st)) return false;
+        return true;
+    });
+    const tbody = document.getElementById('loginLogsTbody');
+    if (!tbody) return;
+    tbody.innerHTML = rows.map(log => `
+        <tr>
+            <td><strong>${log.name}</strong><span class="cell-sub">${log.email}</span></td>
+            <td><span class="badge badge-info">${getRoleLabel(log.role)}</span></td>
+            <td><span class="badge badge-gray mono">${log.ip}</span></td>
+            <td style="font-size:12px;color:var(--muted);">${log.agent}</td>
+            <td><span class="badge ${log.status === 'successful' ? 'badge-success' : 'badge-danger'}">${log.status === 'successful' ? '✓ Successful' : '✕ Failed'}</span></td>
+            <td class="mono">${log.time}</td>
+        </tr>
+    `).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">No matching login records found.</td></tr>`;
 }
 
 function renderUsers(el) {
+    const st = getFilterState('users');
     el.innerHTML = `
         <div class="page-header">
             <div>
@@ -2645,24 +3424,67 @@ function renderUsers(el) {
             </div>
         </div>
         <div class="table-card">
+            <div class="table-toolbar">
+                <div class="toolbar-row">
+                    <div class="filter-field search-wrap">
+                        <label class="filter-label">Search Name / Phone / Email</label>
+                        <div style="position:relative;">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" class="search-input" value="${st.q}" placeholder="Search full name, phone number, email..." oninput="setFilter('users','q',this.value,'renderUsersRows')">
+                        </div>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Role</label>
+                        <select class="filter-control" onchange="setFilter('users','role',this.value,'renderUsersRows')">
+                            <option value="all" ${st.role==='all'?'selected':''}>All Roles</option>
+                            <option value="admin" ${st.role==='admin'?'selected':''}>Super Admin</option>
+                            <option value="finance" ${st.role==='finance'?'selected':''}>Finance</option>
+                            <option value="hr" ${st.role==='hr'?'selected':''}>HR</option>
+                            <option value="worker" ${st.role==='worker'?'selected':''}>Worker</option>
+                            <option value="student" ${st.role==='student'?'selected':''}>Student</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Gender</label>
+                        <select class="filter-control" onchange="setFilter('users','gender',this.value,'renderUsersRows')">
+                            <option value="all" ${st.gender==='all'?'selected':''}>All</option>
+                            <option value="male" ${st.gender==='male'?'selected':''}>Male</option>
+                            <option value="female" ${st.gender==='female'?'selected':''}>Female</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn-secondary btn-sm" onclick="resetFilters('users')">↺ Reset</button>
+                </div>
+            </div>
             <div class="table-responsive">
                 <table>
                     <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Gender</th></tr></thead>
-                    <tbody>
-                        ${DB.users.map(u => `
-                            <tr>
-                                <td><strong>${u.name}</strong></td>
-                                <td class="mono">${u.email}</td>
-                                <td>${u.phone || '—'}</td>
-                                <td><span class="badge badge-info">${getRoleLabel(u.role)}</span></td>
-                                <td>${(u.gender || '—').toUpperCase()}</td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
+                    <tbody id="usersTbody"></tbody>
                 </table>
             </div>
         </div>
     `;
+    renderUsersRows();
+}
+
+function renderUsersRows() {
+    const st = getFilterState('users');
+    const rows = DB.users.filter(u => {
+        if (!matchesQuery(st.q, [u.name, u.phone, u.email, u.role])) return false;
+        if (st.role !== 'all' && u.role !== st.role) return false;
+        if (st.gender !== 'all' && u.gender !== st.gender) return false;
+        return true;
+    });
+    const tbody = document.getElementById('usersTbody');
+    if (!tbody) return;
+    tbody.innerHTML = rows.map(u => `
+        <tr>
+            <td><strong>${u.name}</strong></td>
+            <td class="mono">${u.email}</td>
+            <td class="mono">${u.phone || '—'}</td>
+            <td><span class="badge badge-info">${getRoleLabel(u.role)}</span></td>
+            <td>${(u.gender || '—').toUpperCase()}</td>
+        </tr>
+    `).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">No matching users found.</td></tr>`;
 }
 
 // =========================================================================
