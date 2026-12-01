@@ -1341,16 +1341,6 @@
                     <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
                     <div class="breadcrumb">HostelNest &nbsp;/&nbsp; <strong id="breadcrumbTitle">Dashboard</strong></div>
                 </div>
-                <div class="topbar-right">
-                    <div class="user-chip">
-                        <div class="user-avatar" id="topbarAvatar">SA</div>
-                        <div class="user-meta">
-                            <div class="user-name" id="topbarName">Super Admin</div>
-                            <div class="user-role" id="topbarRole">admin</div>
-                        </div>
-                    </div>
-                    <button class="btn-secondary btn-sm" onclick="handleLogout()">Sign out</button>
-                </div>
             </header>
 
             <main class="page-content" id="pageContent"></main>
@@ -1740,9 +1730,6 @@ function enterAccount(user) {
     document.getElementById('authView').style.display = 'none';
     document.getElementById('appView').style.display = 'block';
 
-    document.getElementById('topbarName').textContent = user.name;
-    document.getElementById('topbarRole').textContent = getRoleLabel(user.role);
-    document.getElementById('topbarAvatar').textContent = getInitials(user.name);
     const sideName = document.getElementById('sideUserName');
     const sideRole = document.getElementById('sideUserRole');
     const sideAv = document.getElementById('sideAvatar');
